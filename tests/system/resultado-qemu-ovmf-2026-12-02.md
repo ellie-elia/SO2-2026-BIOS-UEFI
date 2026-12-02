@@ -74,6 +74,7 @@ Capturas recibidas y almacenadas en este directorio:
 - [26-test-copy-secureboot-disabled-verified.png](./26-test-copy-secureboot-disabled-verified.png)
 - [27-secureboot-test-copy-boot-menu.png](./27-secureboot-test-copy-boot-menu.png)
 - [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png)
+- [29-test-copy-secureboot-enabled-variable.png](./29-test-copy-secureboot-enabled-variable.png)
 
 ## Seguridad y alcance
 
