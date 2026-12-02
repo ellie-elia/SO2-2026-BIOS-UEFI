@@ -73,6 +73,7 @@ Capturas recibidas y almacenadas en este directorio:
 - [25-test-copy-secureboot-disabled.png](./25-test-copy-secureboot-disabled.png)
 - [26-test-copy-secureboot-disabled-verified.png](./26-test-copy-secureboot-disabled-verified.png)
 - [27-secureboot-test-copy-boot-menu.png](./27-secureboot-test-copy-boot-menu.png)
+- [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png)
 
 ## Seguridad y alcance
 
@@ -120,6 +121,15 @@ El cambio se limitó a la copia de prueba. El archivo original y su respaldo id�
 ## Inicio de la VM con la copia de prueba
 
 QEMU se inició con `OVMF_CODE_4M.secboot.fd` y `OVMF_VARS_secureboot.test.fd`. La captura [27-secureboot-test-copy-boot-menu.png](./27-secureboot-test-copy-boot-menu.png) muestra el menú UEFI con la entrada `EFI Firmware Setup`. La lectura del campo `Current Secure Boot State` en esta ejecución todavía está pendiente.
+
+
+### Verificación visual con la copia modificada
+
+Se inició QEMU con `OVMF_CODE_4M.secboot.fd` y `OVMF_VARS_secureboot.test.fd`. En Secure Boot Configuration, OVMF mostró `Current Secure Boot State: Disabled`, `Attempt Secure Boot: [ ]` y `Secure Boot Mode: Standard Mode`. La salida de la herramienta había mostrado `SecureBootEnable: bool: off` en ese mismo archivo de prueba.
+
+**Resultado:** la prueba confirma que OVMF reflejó el cambio de la variable en el estado visual de la VM. No se probó todavía el arranque ni el rechazo de una imagen EFI sin firma.
+
+Captura: [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png).
 
 ## Próximo paso
 
