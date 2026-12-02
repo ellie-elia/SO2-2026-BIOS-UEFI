@@ -38,9 +38,23 @@ qemu-system-x86_64 -machine q35 -m 2048 -drive if=pflash,format=raw,readonly=on,
 
 La VM se inició sin disco ni sistema operativo invitado. Por tanto, este resultado confirma que QEMU cargó OVMF y presentó su menú UEFI; no demuestra todavía la aplicación de un perfil, la configuración de Secure Boot, el rollback ni la compatibilidad con herramientas de fabricantes en equipos físicos.
 
-## Evidencia
+## Evidencias
 
-Se recibieron capturas de pantalla de la salida de Ubuntu, la instalación, la verificación de paquetes y el menú UEFI de QEMU. Las capturas deben adjuntarse a este directorio del repositorio para quedar almacenadas como archivos de evidencia; este registro no afirma que las imágenes se hayan subido.
+Capturas recibidas y almacenadas en este directorio:
+
+- [01-ubuntu-version.png](./01-ubuntu-version.png)
+- [02-qemu-not-installed.png](./02-qemu-not-installed.png)
+- [03-apt-update.png](./03-apt-update.png)
+- [04-install-start.png](./04-install-start.png)
+- [05-install-progress-1.png](./05-install-progress-1.png)
+- [06-install-progress-2.png](./06-install-progress-2.png)
+- [07-install-progress-3.png](./07-install-progress-3.png)
+- [08-install-complete.png](./08-install-complete.png)
+- [09-verification.png](./09-verification.png)
+- [10-vars-copy-warning.png](./10-vars-copy-warning.png)
+- [11-vars-copy-corrected.png](./11-vars-copy-corrected.png)
+- [12-qemu-launch.png](./12-qemu-launch.png)
+- [13-uefi-menu.png](./13-uefi-menu.png)
 
 ## Seguridad y alcance
 
@@ -48,4 +62,4 @@ La prueba usó firmware virtual OVMF y un archivo local de variables UEFI para l
 
 ## Próximo paso
 
-Registrar las capturas como archivos en `tests/system/` y definir pruebas virtuales específicas para los parámetros que el MVP pueda aplicar y verificar en QEMU/OVMF.
+Definir pruebas virtuales específicas para los parámetros que el MVP pueda aplicar y verificar en QEMU/OVMF.
