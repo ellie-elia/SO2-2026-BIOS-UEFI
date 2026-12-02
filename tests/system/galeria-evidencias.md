@@ -266,3 +266,10 @@ Se creó la imagen FAT32 de 256 MiB y mdir muestra el archivo BOOTX64.EFI (49 23
 ![Captura 43: Copia de variables verificada y SecureBootEnable ON](./43-secureboot-test-copy-enabled.png)
 
 La captura muestra que la copia OVMF_VARS_unsignedtest.fd es idéntica al archivo de variables original y que SecureBootEnable está en ON. Esta es la NVRAM independiente que se usará para intentar arrancar la aplicación desde la imagen FAT.
+
+
+### 44. OVMF deniega el arranque del archivo EFI sin firma
+
+![Captura 44: OVMF muestra Access Denied al cargar BOOTX64.EFI](./44-unsigned-efi-secureboot-access-denied.png)
+
+OVMF detectó el dispositivo USB, intentó cargar Boot0002 desde la ruta de arranque y mostró “Access Denied — rejected probably by Secure Boot”, seguido de “No bootable option or device was found”. Es evidencia directa de rechazo por el firmware; la prueba de control con Secure Boot desactivado todavía debe confirmar que el mismo archivo sí puede ejecutarse en esa condición.

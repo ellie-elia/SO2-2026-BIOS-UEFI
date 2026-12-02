@@ -18,7 +18,7 @@ Preparar una VM UEFI y documentar pruebas de variables Secure Boot y una aplicac
 4. En una copia de prueba, SecureBootEnable se cambió a OFF y OVMF mostró Disabled. Después se restauró a ON y OVMF mostró Enabled.
 5. Se compiló una aplicación EFI de prueba sin firma y se convirtió a PE32+ EFI x86-64. file confirmó el formato del archivo.
 
-**Pendiente:** arrancar el disco FAT virtual con Secure Boot activado. Todavía no se ha observado si OVMF rechaza la aplicación sin firma; no se afirma ese resultado.
+**Resultado observado con Secure Boot activado:** OVMF detectó el USB, intentó cargar Boot0002 y mostró “Access Denied — rejected probably by Secure Boot”, seguido de “No bootable option or device was found”. Esto es evidencia del rechazo reportado por el firmware. Falta una prueba de control con Secure Boot desactivado para confirmar que el mismo archivo EFI sí se ejecuta en esa condición.
 
 ## Evidencias
 
@@ -37,3 +37,8 @@ Se creó la imagen FAT32 unsigned-test-secureboot.img de 256 MiB. La lista del v
 ## Copia de variables para el intento de arranque
 
 Se creó OVMF_VARS_unsignedtest.fd como copia del almacén original. cmp confirmó que era idéntica y virt-fw-vars confirmó SecureBootEnable ON. Esta NVRAM independiente se usará en el intento de arranque; el resultado de aceptación o rechazo de la aplicación sigue pendiente.
+
+
+## Intento de arranque con Secure Boot activado
+
+Se inició QEMU con OVMF_CODE_4M.secboot.fd, la copia independiente OVMF_VARS_unsignedtest.fd y la imagen unsigned-test-secureboot.img. La pantalla mostró que OVMF encontró el USB e intentó cargar Boot0002, luego informó Access Denied y “rejected probably by Secure Boot”. La misma aplicación todavía debe probarse con Secure Boot desactivado para completar el control comparativo.
