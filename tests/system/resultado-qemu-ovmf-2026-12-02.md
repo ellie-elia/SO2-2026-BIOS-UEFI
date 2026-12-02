@@ -66,6 +66,20 @@ Capturas recibidas y almacenadas en este directorio:
 
 La prueba usó firmware virtual OVMF y un archivo local de variables UEFI para la VM. No se ejecutaron herramientas de configuración del fabricante ni se modificó el firmware UEFI/BIOS del equipo físico.
 
+## Inspección del archivo de variables OVMF
+
+Se instaló la herramienta de Ubuntu `python3-virt-firmware` (versión 25.12-1) junto con su dependencia `python3-pefile`. La terminal confirmó que el ejecutable quedó en `/usr/bin/virt-fw-vars`.
+
+Se consultó la ayuda y se ejecutó una lectura del archivo de variables de la VM Secure Boot:
+
+```bash
+virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.fd" --print
+```
+
+**Resultado observado:** la herramienta pudo leer el almacén de variables EFI. La salida mostró `SecureBootEnable: bool: ON`, variables `PK`, `KEK`, `db` y `dbx`, y el orden de arranque `0000, 0001`.
+
+Esta fue una inspección de solo lectura. No se modificó el archivo de variables ni se aplicaron parámetros del perfil base. La presencia de estas variables en el archivo no demuestra por sí sola que una imagen de arranque no firmada sea rechazada.
+
 ## Próximo paso
 
 Definir pruebas virtuales específicas para los parámetros que el MVP pueda aplicar y verificar en QEMU/OVMF.
