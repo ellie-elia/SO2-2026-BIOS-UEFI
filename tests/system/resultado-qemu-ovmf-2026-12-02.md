@@ -148,6 +148,6 @@ Definir pruebas virtuales específicas para los parámetros que el MVP pueda apl
 
 ## Preparación de una imagen EFI de prueba sin firma
 
-Se instalaron herramientas para construir una aplicación EFI de prueba y preparar una imagen FAT virtual: `gcc` (15.2.0), `gnu-efi` (4.0.0-1) y `mtools` (4.0.49-1). `dosfstools` (4.2-1.2build1) ya estaba instalado. La instalación terminó correctamente y usó aproximadamente 136 MB. Evidencia: capturas 31–33.
+Se instalaron herramientas para construir una aplicación EFI de prueba y preparar una imagen FAT virtual: `gcc` (15.2.0), `gnu-efi` (4.0.0-1) y `mtools` (4.0.49-1). `dosfstools` (4.2-1.2build1) ya estaba instalado. La instalación terminó correctamente y usó aproximadamente 136 MB. La captura 34 muestra que dpkg reporta `gnu-efi`, `dosfstools` y `mtools` como instalados; la consulta `gcc --version` no se ejecutó correctamente por un prefijo de pegado accidental en la terminal. Falta repetir la comprobación limpia de las herramientas. Evidencia: capturas 31–34.
 
 La aplicación EFI de prueba todavía no se ha construido ni arrancado. El resultado de Secure Boot al intentar cargarla está pendiente.
