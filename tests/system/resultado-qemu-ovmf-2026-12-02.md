@@ -137,9 +137,9 @@ virt-fw-vars --set-true SecureBootEnable --in-place "$HOME/BIOS-UEFI-lab/OVMF_VA
 virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd" --print | grep '^SecureBootEnable'
 ```
 
-**Resultado observado:** la lectura mostró `SecureBootEnable: bool: ON`. Se cambió el valor a `off`, se verificó visualmente como `Disabled` en OVMF y luego se restauró a `ON` en la copia de prueba. El archivo original y el respaldo idéntico no se tocaron. La restauración a `ON` se confirmó leyendo el archivo; falta iniciar QEMU otra vez para confirmar el estado visual activado en esa copia.
+**Resultado observado:** la lectura mostró `SecureBootEnable: bool: ON`. Se cambió el valor a `off`, se verificó visualmente como `Disabled` en OVMF y luego se restauró a `ON` en la copia de prueba. El archivo original y el respaldo idéntico no se tocaron. La restauración a `ON` se confirmó primero leyendo el archivo y luego visualmente: al iniciar QEMU con esta copia, OVMF mostró `Current Secure Boot State: Enabled`, `Attempt Secure Boot: [X]` y `Secure Boot Mode: Standard Mode`.
 
-Captura: [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png).
+Capturas: [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png) y [30-test-copy-secureboot-enabled-visual.png](./30-test-copy-secureboot-enabled-visual.png).
 
 ## Próximo paso
 
