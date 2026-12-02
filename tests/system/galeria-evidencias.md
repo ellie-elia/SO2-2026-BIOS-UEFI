@@ -252,3 +252,10 @@ file y readelf identificaron unsigned-test.so como un ELF64 válido. Luego se co
 ![Captura 41: Conversión EFI correcta](./41-unsigned-efi-conversion-success.png)
 
 file reconoce unsigned-test.efi como una aplicación EFI PE32+ x86-64. No se le aplicó firma; falta probar el arranque con Secure Boot.
+
+
+### 42. Disco virtual FAT32 listo para la prueba
+
+![Captura 42: Disco virtual FAT32 con BOOTX64.EFI](./42-fat-disk-efi-file.png)
+
+Se creó la imagen FAT32 de 256 MiB y mdir muestra el archivo BOOTX64.EFI (49 236 bytes) en EFI/BOOT, la ruta de arranque extraíble x86-64. La captura confirma que el archivo está dentro de la imagen; el intento de arranque con Secure Boot todavía está pendiente.
