@@ -61,6 +61,17 @@ Capturas recibidas y almacenadas en este directorio:
 - [13-uefi-menu.png](./13-uefi-menu.png)
 - [14-ovmf-setup-screen.png](./14-ovmf-setup-screen.png)
 - [15-secureboot-enabled.png](./15-secureboot-enabled.png)
+- [16-virt-fw-vars-install.png](./16-virt-fw-vars-install.png)
+- [17-virt-fw-vars-help.png](./17-virt-fw-vars-help.png)
+- [18-ovmf-secureboot-vars-read.png](./18-ovmf-secureboot-vars-read.png)
+- [19-ovmf-secureboot-vars-read-repeat.png](./19-ovmf-secureboot-vars-read-repeat.png)
+- [20-ovmf-secureboot-vars-read-review.png](./20-ovmf-secureboot-vars-read-review.png)
+- [21-qemu-process-check-warning.png](./21-qemu-process-check-warning.png)
+- [22-secureboot-vars-backup-created.png](./22-secureboot-vars-backup-created.png)
+- [23-secureboot-vars-backup-verified.png](./23-secureboot-vars-backup-verified.png)
+- [24-secureboot-vars-test-copy-created.png](./24-secureboot-vars-test-copy-created.png)
+- [25-test-copy-secureboot-disabled.png](./25-test-copy-secureboot-disabled.png)
+- [26-test-copy-secureboot-disabled-verified.png](./26-test-copy-secureboot-disabled-verified.png)
 
 ## Seguridad y alcance
 
@@ -90,6 +101,19 @@ cmp -s "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.fd" "$HOME/BIOS-UEFI-lab/OVMF_V
 ```
 
 **Resultado observado:** el comando respondió `Respaldo idéntico`; la copia ocupa 528 KB. El archivo original y su respaldo siguen sin modificaciones.
+
+## Prueba controlada de edición de variables Secure Boot
+
+Se creó una copia de trabajo `OVMF_VARS_secureboot.test.fd` y se comprobó que era idéntica al archivo original. Sobre esa copia se ejecutó:
+
+```bash
+virt-fw-vars --set-false SecureBootEnable --in-place "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd"
+virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd" --print | grep -E '^(SecureBootEnable|PK|KEK|db|dbx|BootOrder)'
+```
+
+**Resultado observado:** la herramienta informó `set variable SecureBootEnable: False` y escribió la copia de prueba. La lectura posterior mostró `SecureBootEnable: bool: off`; también siguieron presentes las variables PK, KEK, `db` y `dbx`, y `BootOrder` permaneció en `0000, 0001`.
+
+El cambio se limitó a la copia de prueba. El archivo original y su respaldo idéntico no se modificaron. QEMU estaba cerrado durante la operación. Esta prueba confirma la edición y lectura del almacén de variables, pero no demuestra todavía el efecto al iniciar una VM ni el rechazo de una imagen no firmada.
 
 ## Próximo paso
 
