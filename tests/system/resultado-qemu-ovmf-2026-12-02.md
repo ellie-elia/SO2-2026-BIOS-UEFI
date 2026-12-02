@@ -32,3 +32,8 @@ Preparar una imagen FAT virtual con unsigned-test.efi, iniciar QEMU con una copi
 ## Preparación del disco de prueba
 
 Se creó la imagen FAT32 unsigned-test-secureboot.img de 256 MiB. La lista del volumen confirmó que EFI/BOOT/BOOTX64.EFI está presente y ocupa 49 236 bytes. Esto confirma que el disco contiene la aplicación, pero aún no prueba la política de Secure Boot.
+
+
+## Copia de variables para el intento de arranque
+
+Se creó OVMF_VARS_unsignedtest.fd como copia del almacén original. cmp confirmó que era idéntica y virt-fw-vars confirmó SecureBootEnable ON. Esta NVRAM independiente se usará en el intento de arranque; el resultado de aceptación o rechazo de la aplicación sigue pendiente.

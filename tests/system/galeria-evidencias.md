@@ -259,3 +259,10 @@ file reconoce unsigned-test.efi como una aplicación EFI PE32+ x86-64. No se le 
 ![Captura 42: Disco virtual FAT32 con BOOTX64.EFI](./42-fat-disk-efi-file.png)
 
 Se creó la imagen FAT32 de 256 MiB y mdir muestra el archivo BOOTX64.EFI (49 236 bytes) en EFI/BOOT, la ruta de arranque extraíble x86-64. La captura confirma que el archivo está dentro de la imagen; el intento de arranque con Secure Boot todavía está pendiente.
+
+
+### 43. Copia aislada de variables con Secure Boot activado
+
+![Captura 43: Copia de variables verificada y SecureBootEnable ON](./43-secureboot-test-copy-enabled.png)
+
+La captura muestra que la copia OVMF_VARS_unsignedtest.fd es idéntica al archivo de variables original y que SecureBootEnable está en ON. Esta es la NVRAM independiente que se usará para intentar arrancar la aplicación desde la imagen FAT.
