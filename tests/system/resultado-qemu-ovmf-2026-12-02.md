@@ -144,3 +144,10 @@ Capturas: [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disab
 ## Próximo paso
 
 Definir pruebas virtuales específicas para los parámetros que el MVP pueda aplicar y verificar en QEMU/OVMF.
+
+
+## Preparación de una imagen EFI de prueba sin firma
+
+Se instalaron herramientas para construir una aplicación EFI de prueba y preparar una imagen FAT virtual: `gcc` (15.2.0), `gnu-efi` (4.0.0-1) y `mtools` (4.0.49-1). `dosfstools` (4.2-1.2build1) ya estaba instalado. La instalación terminó correctamente y usó aproximadamente 136 MB. Evidencia: capturas 31–33.
+
+La aplicación EFI de prueba todavía no se ha construido ni arrancado. El resultado de Secure Boot al intentar cargarla está pendiente.
