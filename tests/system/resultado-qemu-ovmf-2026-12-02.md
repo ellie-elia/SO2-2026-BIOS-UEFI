@@ -72,6 +72,7 @@ Capturas recibidas y almacenadas en este directorio:
 - [24-secureboot-vars-test-copy-created.png](./24-secureboot-vars-test-copy-created.png)
 - [25-test-copy-secureboot-disabled.png](./25-test-copy-secureboot-disabled.png)
 - [26-test-copy-secureboot-disabled-verified.png](./26-test-copy-secureboot-disabled-verified.png)
+- [27-secureboot-test-copy-boot-menu.png](./27-secureboot-test-copy-boot-menu.png)
 
 ## Seguridad y alcance
 
@@ -114,6 +115,11 @@ virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd" --print | gre
 **Resultado observado:** la herramienta informó `set variable SecureBootEnable: False` y escribió la copia de prueba. La lectura posterior mostró `SecureBootEnable: bool: off`; también siguieron presentes las variables PK, KEK, `db` y `dbx`, y `BootOrder` permaneció en `0000, 0001`.
 
 El cambio se limitó a la copia de prueba. El archivo original y su respaldo idéntico no se modificaron. QEMU estaba cerrado durante la operación. Esta prueba confirma la edición y lectura del almacén de variables, pero no demuestra todavía el efecto al iniciar una VM ni el rechazo de una imagen no firmada.
+
+
+## Inicio de la VM con la copia de prueba
+
+QEMU se inició con `OVMF_CODE_4M.secboot.fd` y `OVMF_VARS_secureboot.test.fd`. La captura [27-secureboot-test-copy-boot-menu.png](./27-secureboot-test-copy-boot-menu.png) muestra el menú UEFI con la entrada `EFI Firmware Setup`. La lectura del campo `Current Secure Boot State` en esta ejecución todavía está pendiente.
 
 ## Próximo paso
 
