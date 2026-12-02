@@ -129,6 +129,15 @@ Se inició QEMU con `OVMF_CODE_4M.secboot.fd` y `OVMF_VARS_secureboot.test.fd`. 
 
 **Resultado:** la prueba confirma que OVMF reflejó el cambio de la variable en el estado visual de la VM. No se probó todavía el arranque ni el rechazo de una imagen EFI sin firma.
 
+Después se restauró la copia de prueba a Secure Boot activado:
+
+```bash
+virt-fw-vars --set-true SecureBootEnable --in-place "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd"
+virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.test.fd" --print | grep '^SecureBootEnable'
+```
+
+**Resultado observado:** la lectura mostró `SecureBootEnable: bool: ON`. Se cambió el valor a `off`, se verificó visualmente como `Disabled` en OVMF y luego se restauró a `ON` en la copia de prueba. El archivo original y el respaldo idéntico no se tocaron. La restauración a `ON` se confirmó leyendo el archivo; falta iniciar QEMU otra vez para confirmar el estado visual activado en esa copia.
+
 Captura: [28-secureboot-test-copy-disabled.png](./28-secureboot-test-copy-disabled.png).
 
 ## Próximo paso
