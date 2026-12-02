@@ -55,6 +55,7 @@ Capturas recibidas y almacenadas en este directorio:
 - [11-vars-copy-corrected.png](./11-vars-copy-corrected.png)
 - [12-qemu-launch.png](./12-qemu-launch.png)
 - [13-uefi-menu.png](./13-uefi-menu.png)
+- [14-ovmf-setup-screen.png](./14-ovmf-setup-screen.png)
 
 ## Seguridad y alcance
 
