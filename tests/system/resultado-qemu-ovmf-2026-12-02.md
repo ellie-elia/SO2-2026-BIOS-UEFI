@@ -80,6 +80,17 @@ virt-fw-vars -i "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.fd" --print
 
 Esta fue una inspección de solo lectura. No se modificó el archivo de variables ni se aplicaron parámetros del perfil base. La presencia de estas variables en el archivo no demuestra por sí sola que una imagen de arranque no firmada sea rechazada.
 
+## Respaldo del archivo Secure Boot de la VM
+
+Con QEMU cerrado, se creó una copia del archivo de variables de la VM:
+
+```bash
+cp --no-clobber "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.fd" "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.backup.fd"
+cmp -s "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.fd" "$HOME/BIOS-UEFI-lab/OVMF_VARS_secureboot.backup.fd" && echo "Respaldo idéntico"
+```
+
+**Resultado observado:** el comando respondió `Respaldo idéntico`; la copia ocupa 528 KB. El archivo original y su respaldo siguen sin modificaciones.
+
 ## Próximo paso
 
 Definir pruebas virtuales específicas para los parámetros que el MVP pueda aplicar y verificar en QEMU/OVMF.
