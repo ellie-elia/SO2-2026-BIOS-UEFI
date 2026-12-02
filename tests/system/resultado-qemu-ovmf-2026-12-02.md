@@ -38,6 +38,10 @@ qemu-system-x86_64 -machine q35 -m 2048 -drive if=pflash,format=raw,readonly=on,
 
 La VM se inició sin disco ni sistema operativo invitado. Por tanto, este resultado confirma que QEMU cargó OVMF y presentó su menú UEFI; no demuestra todavía la aplicación de un perfil, la configuración de Secure Boot, el rollback ni la compatibilidad con herramientas de fabricantes en equipos físicos.
 
+## Resultado de Secure Boot en la VM
+
+**Estado observado: habilitado.** En Secure Boot Configuration, OVMF mostró `Current Secure Boot State: Enabled`, `Attempt Secure Boot` marcado y `Secure Boot Mode: Standard Mode`. Esto confirma el estado configurado del firmware virtual; no demuestra todavía que una imagen de arranque no firmada sea rechazada.
+
 ## Evidencias
 
 Capturas recibidas y almacenadas en este directorio:
@@ -56,6 +60,7 @@ Capturas recibidas y almacenadas en este directorio:
 - [12-qemu-launch.png](./12-qemu-launch.png)
 - [13-uefi-menu.png](./13-uefi-menu.png)
 - [14-ovmf-setup-screen.png](./14-ovmf-setup-screen.png)
+- [15-secureboot-enabled.png](./15-secureboot-enabled.png)
 
 ## Seguridad y alcance
 
