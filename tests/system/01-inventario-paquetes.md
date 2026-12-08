@@ -55,7 +55,7 @@ dpkg-query -W -f='${binary:Package}: ${Status} — ${Version}\n' qemu-system-x86
 
 ## Conclusión de este paso
 
-Nueve de los diez paquetes solicitados aparecían instalados en la consulta inicial, con las versiones que aparecen en la tabla. `imagemagick` figuraba como pendiente. Después se inició el comando de instalación descrito abajo; la captura disponible registra solo su progreso, no su finalización.
+Nueve de los diez paquetes solicitados aparecían instalados en la consulta inicial, con las versiones que aparecen en la tabla. `imagemagick` figuraba como pendiente. Después se ejecutó el comando de instalación descrito abajo. La verificación posterior confirma que ImageMagick quedó instalado y que los paquetes de QEMU consultados quedaron en la revisión Ubuntu `3.4`.
 
 **Siguiente comprobación:** revisar qué paquete de ImageMagick está disponible en los repositorios de esta versión de Ubuntu y, si corresponde, instalar únicamente lo que falte. No se debe actualizar QEMU solo por una revisión opcional sin necesidad para esta prueba.
 
@@ -85,4 +85,37 @@ sudo apt-get update && sudo apt-get install -y qemu-system-x86 qemu-utils ovmf b
 - El resumen indica una descarga de 18,4 MB y 10,2 MB de espacio adicional; 120 paquetes quedaron sin actualizar.
 - En el momento de la captura la descarga iba por el 12%.
 
-**Estado de la evidencia:** instalación en curso en esta captura. No se afirma todavía que ImageMagick ni las actualizaciones se hayan instalado correctamente. Se registrará el resultado final cuando termine el comando y se comparta su salida completa.
+**Estado de la evidencia:** esta captura registra el progreso de descarga. El resultado final se verifica en la sección siguiente.
+
+
+## Verificación final del paso 2
+
+![Consulta final del estado de ImageMagick, QEMU y OVMF](./evidencias/04-verificacion-final-paquetes.png)
+
+### Comando de verificación ejecutado
+
+```bash
+dpkg-query -W -f='${binary:Package}: ${Status} — ${Version}\n' imagemagick imagemagick-7.q16 qemu-system-x86 qemu-utils ovmf
+```
+
+Esta consulta lee la base de datos local de paquetes y muestra el nombre, el estado y la versión de cada paquete indicado. No instala ni actualiza software.
+
+### Resultados observados
+
+| Paquete | Estado | Versión |
+| --- | --- | --- |
+| `imagemagick` | `install ok installed` | `8:7.1.2.18+dfsg1-1` |
+| `imagemagick-7.q16` | `install ok installed` | `8:7.1.2.18+dfsg1-1` |
+| `qemu-system-x86` | `install ok installed` | `1:10.2.1+ds-1ubuntu3.4` |
+| `qemu-utils` | `install ok installed` | `1:10.2.1+ds-1ubuntu3.4` |
+| `ovmf` | `install ok installed` | `2025.11-3ubuntu7.4` |
+
+### Interpretación
+
+- `imagemagick` y `imagemagick-7.q16` figuran instalados. ImageMagick queda disponible para preparar el BMP del logo; la conversión aún es un paso posterior.
+- QEMU y sus utilidades quedaron instalados en la versión de paquete Ubuntu `1ubuntu3.4`. Antes figuraban como `1ubuntu3.3`; la aplicación QEMU reporta su versión aparte.
+- OVMF sigue instalado en `2025.11-3ubuntu7.4`.
+- La línea anterior a la consulta, `(qemu) qemu: terminating on signal 2`, corresponde al proceso QEMU previo. La señal 2 es SIGINT, normalmente una interrupción del proceso; no es un error de dpkg-query ni de la verificación de paquetes.
+- Esta consulta verifica cinco paquetes clave. Los otros paquetes solicitados ya aparecían instalados en la consulta inicial y apt informó que estaban en sus versiones disponibles.
+
+**Estado del paso 2:** la instalación y actualización terminaron y la verificación de los paquetes mostrados fue satisfactoria. La prueba “antes” con el firmware original todavía está pendiente.
