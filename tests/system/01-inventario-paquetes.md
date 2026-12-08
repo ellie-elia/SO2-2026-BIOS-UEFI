@@ -7,11 +7,11 @@
 
 ### Consulta directa del estado y las versiones con dpkg
 
-![Salida de dpkg-query con el estado y versión de los paquetes](./01-verificacion-paquetes-dpkg-query.png)
+![Salida de dpkg-query con el estado y versión de los paquetes](./evidencias/01-verificacion-paquetes-dpkg-query.png)
 
 ### Resumen de paquetes mostrado por OpenCode
 
-![Tabla de OpenCode que resume paquetes instalados y la propuesta pendiente](./02-resumen-paquetes-opencode.png)
+![Tabla de OpenCode que resume paquetes instalados y la propuesta pendiente](./evidencias/02-resumen-paquetes-opencode.png)
 
 La primera captura es la salida del gestor local de paquetes. La segunda es una tabla de resumen generada por OpenCode; sirve para leer el panorama de forma rápida, pero la verificación de estado y versión se basa en la salida de `dpkg-query`.
 

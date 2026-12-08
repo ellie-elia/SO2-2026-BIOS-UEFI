@@ -5,7 +5,7 @@
 
 ## Evidencia
 
-![Terminal con las comprobaciones de virtualización, dispositivo KVM y espacio libre](./00-verificacion-kvm-espacio.png)
+![Terminal con las comprobaciones de virtualización, dispositivo KVM y espacio libre](./evidencias/00-verificacion-kvm-espacio.png)
 
 La captura muestra los tres comandos ejecutados y sus salidas.
 
