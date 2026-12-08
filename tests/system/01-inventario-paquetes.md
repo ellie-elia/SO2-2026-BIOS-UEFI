@@ -50,11 +50,39 @@ dpkg-query -W -f='${binary:Package}: ${Status} — ${Version}\n' qemu-system-x86
 
 - La tabla coincide en que QEMU, sus utilidades, OVMF y las herramientas de compilación ya están instalados.
 - La mención `3.3 → 3.4` se refiere al sufijo de revisión del paquete Ubuntu de QEMU, no a que la versión principal de QEMU sea 3.3 o 3.4. La versión del paquete registrada por dpkg es `1:10.2.1+ds-1ubuntu3.3`.
-- La indicación de que `imagemagick` “se instalará” describe la propuesta de instalación de OpenCode. **No demuestra que la instalación ya ocurrió.** La captura de dpkg-query indica que no está instalado actualmente.
+- La indicación de que `imagemagick` “se instalará” describe la propuesta de instalación de OpenCode. La consulta de dpkg-query confirmó que no estaba instalado antes del intento de instalación documentado más abajo.
 - `dpkg-query` revisa la base local; que no lo registre no determina si el paquete está disponible en los repositorios configurados. Eso se verificará por separado antes de intentar instalarlo.
 
 ## Conclusión de este paso
 
-Nueve de los diez paquetes solicitados ya están registrados como instalados, con las versiones que aparecen en la tabla. `imagemagick` figura como pendiente. No se ejecutó ninguna instalación ni actualización durante esta consulta.
+Nueve de los diez paquetes solicitados aparecían instalados en la consulta inicial, con las versiones que aparecen en la tabla. `imagemagick` figuraba como pendiente. Después se inició el comando de instalación descrito abajo; la captura disponible registra solo su progreso, no su finalización.
 
 **Siguiente comprobación:** revisar qué paquete de ImageMagick está disponible en los repositorios de esta versión de Ubuntu y, si corresponde, instalar únicamente lo que falte. No se debe actualizar QEMU solo por una revisión opcional sin necesidad para esta prueba.
+
+
+## Progreso de la instalación solicitada
+
+![Progreso de apt-get durante la instalación de ImageMagick y la actualización de dependencias](./evidencias/03-instalacion-paquetes-progreso.png)
+
+### Comando ejecutado
+
+```bash
+sudo apt-get update && sudo apt-get install -y qemu-system-x86 qemu-utils ovmf build-essential uuid-dev acpica-tools git nasm python3 imagemagick
+```
+
+- `sudo` solicita permisos de administración.
+- `apt-get update` actualiza los índices locales de paquetes desde los repositorios configurados; no instala por sí solo los paquetes de la lista.
+- `&&` ejecuta la segunda parte únicamente si la actualización de índices termina correctamente.
+- `apt-get install` pide instalar los paquetes enumerados o llevarlos a la versión disponible en los índices.
+- `-y` responde afirmativamente de forma automática a la confirmación de apt.
+
+### Qué muestra la captura
+
+- La actualización de índices terminó y apt resolvió las dependencias.
+- Los paquetes previamente instalados aparecen como versiones actuales en ese momento.
+- Apt planificó instalar cuatro paquetes nuevos: `imagemagick`, `imagemagick-7.q16` y sus dependencias `libnetpbm11t64` y `netpbm`.
+- Apt planificó actualizar ocho paquetes, incluidos componentes de QEMU y `ubuntu-virt`.
+- El resumen indica una descarga de 18,4 MB y 10,2 MB de espacio adicional; 120 paquetes quedaron sin actualizar.
+- En el momento de la captura la descarga iba por el 12%.
+
+**Estado de la evidencia:** instalación en curso en esta captura. No se afirma todavía que ImageMagick ni las actualizaciones se hayan instalado correctamente. Se registrará el resultado final cuando termine el comando y se comparta su salida completa.
