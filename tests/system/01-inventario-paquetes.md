@@ -1,0 +1,60 @@
+# Inventario de paquetes para preparar OVMF/EDK2
+
+**Fecha del registro:** 8 de diciembre de 2026  
+**Objetivo:** distinguir las herramientas que ya estaban instaladas de la única que aparece como pendiente antes de personalizar el logo de inicio de OVMF.
+
+## Evidencias
+
+### Consulta directa del estado y las versiones con dpkg
+
+![Salida de dpkg-query con el estado y versión de los paquetes](./01-verificacion-paquetes-dpkg-query.png)
+
+### Resumen de paquetes mostrado por OpenCode
+
+![Tabla de OpenCode que resume paquetes instalados y la propuesta pendiente](./02-resumen-paquetes-opencode.png)
+
+La primera captura es la salida del gestor local de paquetes. La segunda es una tabla de resumen generada por OpenCode; sirve para leer el panorama de forma rápida, pero la verificación de estado y versión se basa en la salida de `dpkg-query`.
+
+## Comando ejecutado
+
+```bash
+dpkg-query -W -f='${binary:Package}: ${Status} — ${Version}\n' qemu-system-x86 qemu-utils ovmf build-essential uuid-dev acpica-tools git nasm python3 imagemagick
+```
+
+### Qué hace cada parte
+
+- `dpkg-query` consulta la base de datos local del gestor de paquetes Debian/Ubuntu.
+- `-W` solicita información de los paquetes indicados.
+- `-f='…'` define el formato de salida:
+  - `${binary:Package}`: nombre del paquete.
+  - `${Status}`: estado registrado, por ejemplo `install ok installed`.
+  - `${Version}`: versión registrada.
+- Los nombres al final son los paquetes revisados. La consulta no instala, actualiza ni elimina software.
+
+## Resultado observado
+
+| Paquete | Estado y versión observados | Para qué se necesita |
+| --- | --- | --- |
+| `qemu-system-x86` | Instalado — `1:10.2.1+ds-1ubuntu3.3` | Ejecuta la máquina virtual x86-64. |
+| `qemu-utils` | Instalado — `1:10.2.1+ds-1ubuntu3.3` | Incluye utilidades de QEMU para trabajar con discos e imágenes virtuales. |
+| `ovmf` | Instalado — `2025.11-3ubuntu7.4` | Proporciona firmware UEFI OVMF para máquinas virtuales. |
+| `build-essential` | Instalado — `12.12ubuntu2.26.04.2` | Instala el conjunto básico de compilación, como GCC y Make. |
+| `uuid-dev` | Instalado — `2.41.3-3ubuntu2.4` | Proporciona archivos de desarrollo para UUID que pueden requerir componentes de EDK2. |
+| `acpica-tools` | Instalado — `20251212-1` | Incluye herramientas ACPI, como `iasl`, usadas en compilaciones de firmware. |
+| `git` | Instalado — `1:2.53.0-1ubuntu1.2` | Permite descargar y administrar el código fuente EDK2 y sus submódulos. |
+| `nasm` | Instalado — `3.01-1` | Ensamblador que usan componentes del proceso de compilación EDK2. |
+| `python3` | Instalado — `3.14.3-0ubuntu2` | Ejecuta scripts y herramientas del sistema de compilación EDK2. |
+| `imagemagick` | No está instalado en la base local de dpkg; la consulta no mostró versión. | Se planea usar para convertir el logo a BMP sin compresión. |
+
+## Cómo interpretar el resumen de OpenCode
+
+- La tabla coincide en que QEMU, sus utilidades, OVMF y las herramientas de compilación ya están instalados.
+- La mención `3.3 → 3.4` se refiere al sufijo de revisión del paquete Ubuntu de QEMU, no a que la versión principal de QEMU sea 3.3 o 3.4. La versión del paquete registrada por dpkg es `1:10.2.1+ds-1ubuntu3.3`.
+- La indicación de que `imagemagick` “se instalará” describe la propuesta de instalación de OpenCode. **No demuestra que la instalación ya ocurrió.** La captura de dpkg-query indica que no está instalado actualmente.
+- `dpkg-query` revisa la base local; que no lo registre no determina si el paquete está disponible en los repositorios configurados. Eso se verificará por separado antes de intentar instalarlo.
+
+## Conclusión de este paso
+
+Nueve de los diez paquetes solicitados ya están registrados como instalados, con las versiones que aparecen en la tabla. `imagemagick` figura como pendiente. No se ejecutó ninguna instalación ni actualización durante esta consulta.
+
+**Siguiente comprobación:** revisar qué paquete de ImageMagick está disponible en los repositorios de esta versión de Ubuntu y, si corresponde, instalar únicamente lo que falte. No se debe actualizar QEMU solo por una revisión opcional sin necesidad para esta prueba.
