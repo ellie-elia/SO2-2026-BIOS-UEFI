@@ -114,3 +114,26 @@ done
 La salida de la comprobación anterior confirmó que `MdeModulePkg/Logo/Logo.bmp` y `~/bios-lab/Logo_UNIFRANZ_BMP3.bmp` existen, pero que aún no se creó `Logo.bmp.original`. El reemplazo todavía no se ha ejecutado. La propuesta es guardar primero el logo TianoCore como respaldo y luego copiar el BMP UNIFRANZ sobre `Logo.bmp`; después se verificará con `ls -l` y `file`. La captura de la instrucción queda como referencia, no como evidencia de que el cambio ya ocurrió.
 
 ![Instrucciones pendientes para respaldar y reemplazar el logo](./evidencias/16-paso-pendiente-reemplazo-logo.png)
+
+
+## Logo UNIFRANZ instalado en el código fuente
+
+Se creó una copia del logo original de TianoCore y se copió el BMP de UNIFRANZ sobre `MdeModulePkg/Logo/Logo.bmp`. La secuencia ejecutada fue:
+
+```bash
+cd ~/bios-lab/edk2
+cp MdeModulePkg/Logo/Logo.bmp MdeModulePkg/Logo/Logo.bmp.original
+cp ~/bios-lab/Logo_UNIFRANZ_BMP3.bmp MdeModulePkg/Logo/Logo.bmp
+ls -l MdeModulePkg/Logo/Logo.bmp
+file MdeModulePkg/Logo/Logo.bmp
+```
+
+- La primera orden entra al código fuente de EDK2.
+- La primera copia conserva el logo de TianoCore como `Logo.bmp.original` para poder recuperarlo.
+- La segunda copia reemplaza `Logo.bmp` con el archivo UNIFRANZ.
+- `ls -l` muestra el tamaño del archivo instalado; `file` comprueba su formato por el contenido.
+- La salida observada confirma un BMP Windows 3.x de **690 × 250 píxeles**, **24 bits por píxel**, con tamaño total de **518 054 bytes** y datos de imagen de **518 000 bytes**.
+
+Esto confirma el reemplazo del archivo en el árbol de fuentes. **Todavía no confirma la compilación del firmware ni la visualización del logo en QEMU.**
+
+![Copia y verificación del logo BMP de UNIFRANZ en EDK2](./evidencias/17-reemplazo-logo-unifranz.png)
