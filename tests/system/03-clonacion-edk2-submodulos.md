@@ -49,3 +49,31 @@ Fuente: [README oficial de EDK2, sección Submodules](https://github.com/tianoco
 - El último mensaje visible fue `Clone succeeded, but checkout failed`.
 - **No se afirma que el árbol de trabajo ni todos los submódulos estén completos.**
 - El siguiente paso es ejecutar `git status` dentro de `~/bios-lab/edk2` y revisar el resultado antes de intentar reparar o compilar.
+
+
+## Verificación posterior y logo convertido
+
+Después de revisar el checkout incompleto, se ejecutó:
+
+```bash
+cd "$HOME/bios-lab/edk2"
+git submodule update --init
+```
+
+- `cd "$HOME/bios-lab/edk2"` entra a la carpeta del repositorio EDK2.
+- `git submodule update --init` inicializa y coloca en la revisión requerida los submódulos declarados directamente por EDK2. No repite la descarga recursiva de submódulos anidados.
+- La salida de la captura muestra los submódulos directos con `checked out`; eso documenta que esa operación terminó para los módulos mostrados.
+
+Luego se comprobó el archivo BMP en `~/bios-lab`:
+
+```bash
+ls -l ~/bios-lab/*.bmp
+file ~/bios-lab/Logo_UNIFRANZ_BMP3.bmp
+```
+
+- `ls -l` lista los BMP de la carpeta e informa tamaño y fecha.
+- `file` identifica el tipo real del archivo, sin fiarse solo de la extensión.
+- El resultado observado es un BMP Windows 3.x de **690 × 250 píxeles, 24 bits por píxel**, con datos de imagen de **518 000 bytes** y cabecera de **54 bytes**. El desplazamiento 54 corresponde al inicio de los píxeles en un BMP sin paleta.
+- Esta comprobación confirma formato y dimensiones; por sí sola no confirma que EDK2 ya se haya compilado ni que QEMU muestre el logo.
+
+![Submódulos directos inicializados y formato del BMP UNIFRANZ verificado](./evidencias/12-verificacion-submodulos-y-logo-bmp.png)
