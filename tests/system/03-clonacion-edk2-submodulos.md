@@ -137,3 +137,36 @@ file MdeModulePkg/Logo/Logo.bmp
 Esto confirma el reemplazo del archivo en el árbol de fuentes. **Todavía no confirma la compilación del firmware ni la visualización del logo en QEMU.**
 
 ![Copia y verificación del logo BMP de UNIFRANZ en EDK2](./evidencias/17-reemplazo-logo-unifranz.png)
+
+
+## Compilación de BaseTools: progreso observado
+
+Se inició la compilación con el script recomendado por EDK2:
+
+```bash
+cd "$HOME/bios-lab/edk2"
+OvmfPkg/build.sh -a X64
+```
+
+El script detectó GCC y comenzó por compilar BaseTools, el conjunto de utilidades que EDK2 necesita para procesar y construir el firmware. Las capturas registran varias partes de esa compilación:
+
+1. Preparación de directorios y compilación del componente `Common`.
+2. Compilación del codificador/descompresor Brotli usado por las herramientas.
+3. Compilación de `VfrCompile` y componentes asociados de análisis de formularios.
+4. GCC mostró una advertencia `-Wformat-overflow` en `mrhoist.c` sobre una llamada a `sprintf`. La salida continúa después de la advertencia; en estas capturas no se muestra que esa advertencia detenga el proceso.
+5. Continúa la compilación de utilidades como `EfiRom`, `GenFfs`, `GenFv` y `GenSec`.
+6. La última captura muestra verificaciones de Python con resultado `ok`.
+
+**Estado según la evidencia disponible:** BaseTools avanzó por su proceso de compilación y algunas verificaciones terminaron correctamente. La última captura no muestra el mensaje final de `OvmfPkg/build.sh` ni el prompt de la terminal; por eso todavía no se marca la compilación completa de OVMF como exitosa. El archivo de firmware final debe confirmarse en la salida completa del terminal antes de iniciar QEMU.
+
+![Inicio de la construcción de BaseTools desde OVMF](./evidencias/18-compilacion-basetools-inicio.png)
+
+![Compilación del componente Brotli de BaseTools](./evidencias/19-compilacion-brotli.png)
+
+![Compilación de VfrCompile y analizadores asociados](./evidencias/20-compilacion-vfrcompile.png)
+
+![Advertencia de formato de cadena emitida por GCC durante la construcción](./evidencias/21-advertencia-mrhoist.png)
+
+![Compilación de herramientas GenFv, GenFfs, GenSec y EfiRom](./evidencias/22-generacion-herramientas-basetools.png)
+
+![Verificaciones de Python con resultados ok durante la construcción](./evidencias/23-pruebas-python-basetools.png)
