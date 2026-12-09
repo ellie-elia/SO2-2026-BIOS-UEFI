@@ -77,3 +77,40 @@ file ~/bios-lab/Logo_UNIFRANZ_BMP3.bmp
 - Esta comprobación confirma formato y dimensiones; por sí sola no confirma que EDK2 ya se haya compilado ni que QEMU muestre el logo.
 
 ![Submódulos directos inicializados y formato del BMP UNIFRANZ verificado](./evidencias/12-verificacion-submodulos-y-logo-bmp.png)
+
+
+## Revisión del estado de tres submódulos
+
+Se ejecutó una revisión de solo lectura desde `~/bios-lab/edk2`:
+
+```bash
+for p in \
+  CryptoPkg/Library/OpensslLib/openssl \
+  MdePkg/Library/BaseFdtLib/libfdt \
+  UnitTestFrameworkPkg/Library/SubhookLib/subhook
+do
+  printf '\\n--- %s ---\\n' "$p"
+  git -C "$p" status --short
+  git -C "$p" rev-parse --short HEAD
+done
+```
+
+- `git -C "$p" status --short` consulta el estado del repositorio indicado por `$p` sin cambiar la carpeta actual.
+- `git rev-parse --short HEAD` muestra la revisión actual abreviada del submódulo.
+- En OpenSSL aparecen varios submódulos internos con `M`; la salida indica diferencias en esos componentes internos.
+- En `libfdt` y `subhook` aparecen archivos rastreados como `D` (ausentes del árbol de trabajo), aunque se muestra una revisión HEAD. Es una señal de checkout incompleto que queda documentada; no se borró ni restauró nada durante esta comprobación.
+- Estas capturas no bastan para concluir si cada submódulo afecta o no a la compilación OVMF X64. Se revisará la configuración de compilación antes de decidir cómo proceder.
+
+### Evidencias del diagnóstico
+
+![Estado de submódulos internos de OpenSSL](./evidencias/13-diagnostico-openssl-submodulos.png)
+
+![Archivos ausentes en el árbol de trabajo de libfdt](./evidencias/14-diagnostico-libfdt.png)
+
+![Archivos ausentes en el árbol de trabajo de subhook](./evidencias/15-diagnostico-subhook.png)
+
+## Paso siguiente pendiente: reemplazo del logo
+
+La salida de la comprobación anterior confirmó que `MdeModulePkg/Logo/Logo.bmp` y `~/bios-lab/Logo_UNIFRANZ_BMP3.bmp` existen, pero que aún no se creó `Logo.bmp.original`. El reemplazo todavía no se ha ejecutado. La propuesta es guardar primero el logo TianoCore como respaldo y luego copiar el BMP UNIFRANZ sobre `Logo.bmp`; después se verificará con `ls -l` y `file`. La captura de la instrucción queda como referencia, no como evidencia de que el cambio ya ocurrió.
+
+![Instrucciones pendientes para respaldar y reemplazar el logo](./evidencias/16-paso-pendiente-reemplazo-logo.png)
