@@ -256,17 +256,14 @@ Se reemplazó el BMP de TianoCore dentro del árbol EDK2, se compiló OVMF X64 e
 
 ## Arranque de Alpine Linux en QEMU
 
-Después de verificar que OVMF personalizado muestra el logo, se adjuntó un disco virtual con Alpine Linux y se dejó continuar el arranque. Esta captura documenta una etapa posterior: ya no se ve solo el firmware, sino el sistema operativo invitado.
+Después de iniciar el firmware OVMF personalizado, QEMU continuó el arranque desde el disco virtual con Alpine Linux. La captura registra que el sistema invitado completó el inicio.
 
-Lo que se observa en pantalla:
+En la consola se observa:
 
-- La secuencia de inicio de Alpine continúa y varias tareas aparecen con estado `ok`.
-- `fsck.fat` detecta diferencias entre el sector de arranque FAT y su copia de respaldo, y que el indicador de apagado sucio estaba activo.
-- El sistema informa que limpió el indicador y reparó el sistema de archivos; luego completa el montaje y continúa el arranque.
-- Aparece `Welcome to Alpine Linux 3.25`, la versión de kernel `7.3.8-0-lts`, el inicio de sesión como `root` y finalmente el prompt `unifranz-lab:~#`.
+- La bienvenida a **Alpine Linux 3.25**.
+- El kernel **7.3.8-0-lts** en arquitectura **x86_64**.
+- El inicio de sesión como `root` y el prompt `unifranz-lab:~#`.
 
-El mensaje de reparación indica que el volumen FAT no se había desmontado limpiamente antes de esta ejecución. La captura muestra que la reparación terminó y Alpine prosiguió hasta la sesión de root; no permite asegurar por sí sola el estado de todos los datos del disco. Si el aviso reaparece o el disco contiene datos importantes, conviene revisar la imagen del disco por separado antes de reutilizarla.
+Llegar al prompt confirma que Alpine inició dentro de QEMU. Junto con la evidencia anterior, que muestra el logo de UNIFRANZ en OVMF, esta prueba completa el recorrido desde el firmware personalizado hasta el sistema invitado.
 
-Esta prueba complementa el objetivo del proyecto: OVMF personalizado presenta el logo de UNIFRANZ y luego transfiere el control al medio de arranque, que llega a iniciar Alpine. La captura actual es de la consola del sistema ya iniciado, por lo que el logo del firmware ya no está en pantalla.
-
-![Alpine Linux 3.25 inicia dentro de QEMU y llega al prompt root](./evidencias/38-arranque-alpine-qemu.png)
+![Alpine Linux inició en QEMU y llegó al prompt root](./evidencias/38-arranque-alpine-qemu.png)
