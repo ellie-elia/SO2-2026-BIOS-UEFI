@@ -170,3 +170,85 @@ El script detectó GCC y comenzó por compilar BaseTools, el conjunto de utilida
 ![Compilación de herramientas GenFv, GenFfs, GenSec y EfiRom](./evidencias/22-generacion-herramientas-basetools.png)
 
 ![Verificaciones de Python con resultados ok durante la construcción](./evidencias/23-pruebas-python-basetools.png)
+
+
+## Compilación final de OVMF completada
+
+Las capturas anteriores (18–23) muestran avances de BaseTools y verificaciones intermedias; en ese momento todavía no había evidencia del resultado final. Las capturas 24–35 documentan el siguiente comando de compilación y su finalización correcta.
+
+Comando que aparece en la terminal:
+
+```bash
+cd ~/bios-lab/edk2
+source edksetup.sh
+build -a X64 -t GCC -b DEBUG -p OvmfPkg/OvmfPkgX64.dsc -n $(nproc)
+```
+
+- `cd` entra al checkout de EDK2 donde se reemplazó `MdeModulePkg/Logo/Logo.bmp`.
+- `source edksetup.sh` carga en la terminal las rutas y variables del entorno EDK2, incluidas las herramientas BaseTools compiladas.
+- `build` invoca el sistema de construcción de EDK2.
+- `-a X64` selecciona firmware para arquitectura x86-64.
+- `-t GCC` selecciona la cadena de herramientas GCC.
+- `-b DEBUG` genera la variante de depuración.
+- `-p OvmfPkg/OvmfPkgX64.dsc` selecciona la descripción de plataforma OVMF para X64.
+- `-n $(nproc)` pide al sistema de compilación usar el número de procesadores lógicos que informa `nproc`, para realizar tareas en paralelo.
+
+### Qué se ve durante el proceso
+
+Las capturas 24–32 recorren metadatos de configuración y módulos/librerías de la plataforma (entre ellos BootLogoLib y BaseBmpSupportLib). Las líneas `make: Nothing to be done for 'tbuild'` indican que esos componentes ya estaban actualizados; no significan que la compilación haya fallado.
+
+La captura 33 muestra la generación de volúmenes de firmware. La 34 muestra los archivos de firmware de código y variables. Finalmente, la 35 registra `- Done -`, la hora final, el tiempo total de **10 segundos**, el retorno al prompt y la verificación con `ls -l`.
+
+### Resultado comprobado
+
+La salida de `ls -l` confirma que se generaron:
+
+- `Build/OvmfX64/DEBUG_GCC/FV/OVMF_CODE.fd`: **3 653 632 bytes**. Contiene el código ejecutable del firmware y se conecta a QEMU como dispositivo flash de solo lectura.
+- `Build/OvmfX64/DEBUG_GCC/FV/OVMF_VARS.fd`: **540 672 bytes**. Es la plantilla de variables UEFI; para ejecutar una VM se usa una copia escribible, preservando esta plantilla.
+- La captura 33 muestra además la generación de `OVMF.fd` y los volúmenes de firmware.
+
+En BaseTools se había visto una advertencia del compilador sobre `sprintf` en `mrhoist.c`. La compilación continuó después y terminó con `- Done -`; por eso la registramos como advertencia observada, no como error fatal. Esta evidencia demuestra que el comando de build terminó y produjo los artefactos indicados.
+
+### Evidencias de compilación
+
+![Comando y configuración de la compilación OVMF X64](./evidencias/24-compilacion-comando-metadata.png)
+
+![Construcción de librerías y servicios UEFI](./evidencias/25-compilacion-librerias-uefi.png)
+
+![Módulos que incluyen BootLogoLib y librerías UEFI](./evidencias/26-compilacion-bootlogo-bmp.png)
+
+![Construcción de componentes PEI y controladores](./evidencias/27-compilacion-pei-drivers.png)
+
+![BaseBmpSupportLib y servicios de firmware](./evidencias/28-compilacion-bmp-support-services.png)
+
+![Módulos de framebuffer y seguridad](./evidencias/29-compilacion-framebuffer-security.png)
+
+![Módulos criptográficos y de red](./evidencias/30-compilacion-crypto-network.png)
+
+![Librerías del administrador de arranque UEFI](./evidencias/31-compilacion-bootmanager-uefi.png)
+
+![Controladores, BDS y UEFI Shell dentro de la construcción](./evidencias/32-compilacion-drivers-bds-shell.png)
+
+![Generación de los volúmenes OVMF](./evidencias/33-compilacion-generacion-firmware.png)
+
+![Archivos OVMF_CODE.fd y OVMF_VARS.fd generados](./evidencias/34-compilacion-archivos-code-vars.png)
+
+![Compilación terminada y archivos verificados con ls](./evidencias/35-compilacion-exitosa-verificacion.png)
+
+## Prueba final en QEMU: logo UNIFRANZ visible
+
+Después de compilar OVMF con el BMP personalizado, se inició QEMU con el firmware recién generado. La captura de la terminal muestra el uso de `OVMF_CODE.fd` como flash de código en solo lectura y una copia `OVMF_VARS_after.fd` como flash de variables escribible. Así se evita modificar la plantilla de variables original del build.
+
+La captura de la ventana de QEMU muestra el logo de UNIFRANZ en pantalla. Esto confirma que el firmware construido incluye y dibuja el logo reemplazado durante el inicio.
+
+En la misma pantalla aparece `BdsDxe: No bootable option or device was found` y la invitación a abrir Boot Manager. Es el resultado esperado de esta prueba, que no adjunta un disco con sistema operativo: el firmware sí inicia y presenta el logo, pero luego no encuentra un sistema desde el cual continuar el arranque.
+
+La terminal también muestra una advertencia de QEMU sobre la característica CPUID `svm` solicitada. Aunque el comando especificó `accel=kvm`, esa advertencia queda registrada; la evidencia visual confirma que la ventana de firmware arrancó y mostró el logo. No concluimos de esa imagen que la aceleración KVM haya usado todas las funciones de CPU solicitadas.
+
+![Comando de QEMU con el OVMF compilado y archivo de variables separado](./evidencias/36-prueba-qemu-comando-ovmf-unifranz.png)
+
+![QEMU muestra el logo de UNIFRANZ durante el inicio del firmware](./evidencias/37-prueba-qemu-logo-unifranz.png)
+
+### Conclusión de esta etapa
+
+Se reemplazó el BMP de TianoCore dentro del árbol EDK2, se compiló OVMF X64 en modo DEBUG y se arrancó el artefacto en QEMU. La ventana confirma visualmente el logo de UNIFRANZ. La ausencia de un dispositivo de arranque significa que esta demostración verifica el firmware y su splash, no el arranque de un sistema operativo.
