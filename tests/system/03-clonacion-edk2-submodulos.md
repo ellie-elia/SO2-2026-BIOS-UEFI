@@ -1,0 +1,51 @@
+# Clonación de EDK2 y submódulos
+
+**Objetivo:** preparar el código fuente EDK2 dentro de `~/bios-lab/edk2` para personalizar y compilar OVMF.
+
+## Evidencia del intento
+
+### Descarga del repositorio y submódulos
+
+![Clonación inicial de EDK2 y descarga de varios submódulos](./evidencias/07-clonacion-edk2-submodulos.png)
+
+![Continuación de la descarga de submódulos EDK2](./evidencias/08-clonacion-edk2-submodulos.png)
+
+![Clonación de dependencias anidadas de OpenSSL](./evidencias/09-clonacion-edk2-submodulos.png)
+
+![Progreso de dependencias anidadas y un error temporal de resolución DNS](./evidencias/10-clonacion-edk2-submodulos.png)
+
+### Resultado final observado
+
+![Advertencia final de Git: clonación realizada, pero checkout incompleto](./evidencias/11-clonacion-edk2-checkout.png)
+
+## Comando ejecutado
+
+```bash
+git clone --recurse-submodules https://github.com/tianocore/edk2.git
+```
+
+- `git clone` descarga el repositorio y crea una carpeta de trabajo.
+- `--recurse-submodules` pide clonar también los submódulos y los submódulos dentro de estos.
+- La URL señala el repositorio oficial de EDK2.
+- Como la terminal estaba en `/home/manumagnifico/bios-lab`, Git creó el destino `/home/manumagnifico/bios-lab/edk2`.
+
+## Qué muestran las capturas
+
+1. Git descargó los objetos del repositorio principal: 433 257 objetos y aproximadamente 339 MiB.
+2. Empezó a clonar submódulos de EDK2, incluidos Brotli, MbedTLS, OpenSSL, libfdt y otros.
+3. La opción recursiva siguió dentro del submódulo OpenSSL y comenzó dependencias anidadas, incluyendo Quiche y BoringSSL.
+4. En un intento, Git mostró `Could not resolve host: github.com` para `oqs-provider` y reportó que reintentaría. Las capturas posteriores muestran que avanzó y descargó varios submódulos más.
+5. Al final Git informó `Clone succeeded, but checkout failed`. Esto significa que la operación no terminó limpia: hay que revisar el estado exacto del repositorio antes de compilar o modificar el logo.
+
+## Nota sobre el método recomendado por EDK2
+
+El README oficial actual de EDK2 indica clonar el repositorio y luego ejecutar `git submodule update --init`. También advierte que `--recursive` no se recomienda para EDK2, porque intenta descargar código de submódulos anidados que el proyecto no usa. Por ese motivo no se repetirá el clonado recursivo.  
+Fuente: [README oficial de EDK2, sección Submodules](https://github.com/tianocore/edk2#submodules).
+
+## Estado y siguiente comprobación
+
+- La carpeta `~/bios-lab/edk2` se creó.
+- Hubo un error temporal de DNS que Git marcó para reintento.
+- El último mensaje visible fue `Clone succeeded, but checkout failed`.
+- **No se afirma que el árbol de trabajo ni todos los submódulos estén completos.**
+- El siguiente paso es ejecutar `git status` dentro de `~/bios-lab/edk2` y revisar el resultado antes de intentar reparar o compilar.
