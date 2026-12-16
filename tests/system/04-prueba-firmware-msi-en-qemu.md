@@ -93,7 +93,13 @@ Además, la imagen de BIOS de fabricante sí se puede **analizar** con herramien
 
 ### 5. Evidencia visual existente en el repositorio
 
-Las siguientes imágenes son capturas reales ya guardadas en `tests/system/evidencias/`. Muestran la compilación y el flujo funcional OVMF/QEMU; no son capturas del intento fallido MSI:
+Las siguientes imágenes son capturas reales guardadas en `tests/system/evidencias/`: la captura 39 documenta el rechazo de la imagen SPI MSI al cargarla como pflash; las capturas 35–38 documentan la compilación y el flujo funcional OVMF/QEMU.
+
+#### Rechazo de la imagen MSI al cargarla como pflash
+
+En esta ejecución QEMU sí recibió el comando completo y reportó que el tamaño combinado del firmware excedía 8,388,608 bytes (8 MiB). La imagen MSI analizada es de 32 MiB. La VM no llegó a arrancar con ese archivo; el mensaje es un rechazo de carga por tamaño/layout, no una pantalla de firmware ni una prueba de falla en hardware real.
+
+![Salida real de QEMU al rechazar la imagen MSI de 32 MiB como pflash](evidencias/39-rechazo-pflash-bios-msi-8mib.png)
 
 #### Compilación OVMF
 
@@ -119,7 +125,7 @@ La captura muestra que, después de la pantalla de firmware, el flujo continúa 
 
 ![Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
 
-La salida del intento MSI se conserva descrita en el informe y en el registro local `~/bios-lab/msi_qemu.log`; esa captura del intento MSI no está dentro de esta carpeta de evidencias del repositorio. No se sustituye por una imagen recreada. La evidencia visual de arriba corresponde exclusivamente a la ruta OVMF que sí se ejecutó.
+La captura 39 sí está en el repositorio y muestra el rechazo de QEMU por tamaño al cargar la imagen MSI como pflash. No hay una captura visual archivada del intento separado con `-bios` que produjo el estado del vector de reset referido desde `~/bios-lab/msi_qemu.log`; ese resultado se conserva descrito en texto. Las capturas 35–38 muestran exclusivamente la ruta OVMF que sí se ejecutó.
 
 ## Conclusiones detalladas solicitadas
 
@@ -136,7 +142,10 @@ Un BIOS de fabricante no es un firmware genérico: se construye para una familia
 
 En el intento documentado con QEMU Q35 se observó pantalla sin menú UEFI y un estado de CPU en el vector de reset (`CS=F000`, `EIP=0000FFF0`, `CR0=60000010`, GDT/IDT sin inicializar) en el registro. Esto permite concluir que **ese intento no completó el arranque**. No basta para afirmar que la BIOS esté dañada, que el mismo archivo no arranque en su placa MSI compatible, ni para atribuir la causa a una rutina concreta.
 
-También se compartió esta salida al intentar un segundo comando multilínea:
+Se compartieron dos resultados distintos que no se deben mezclar:
+
+1. **La captura nueva 39 muestra un comando QEMU de una sola línea que sí se procesó.** QEMU respondió `combined size of system firmware exceeds 8388608 bytes` al intentar mapear como pflash el archivo MSI. El paquete analizado contiene una imagen SPI de 32 MiB; en esta configuración QEMU la rechazó antes de iniciar la VM. Por tanto, esta captura prueba un rechazo por tamaño/layout de firmware en ese intento; no muestra un arranque ni un reset causado por ejecución del BIOS.
+2. **Otro pegado multilínea sí falló en Bash**, con esta salida:
 
 ```text
 Gtk-WARNING: 'border-spacing' is not a valid property name
@@ -145,7 +154,9 @@ qemu-system-x86_64: Could not open ' ': No such file or directory
 -vga: command not found
 ```
 
-Esa salida corresponde a un **error de continuación de línea en la terminal**: una barra invertida debe ser el último carácter de la línea; si tiene espacios después, Bash no une la siguiente línea. Por eso `-drive` y `-vga` se ejecutaron como comandos independientes y QEMU recibió un argumento vacío/con espacios. Ese intento no llegó a probar el firmware y no se debe usar como evidencia de incompatibilidad. La advertencia GTK tampoco diagnostica la BIOS.
+En ese caso, una barra invertida seguida de espacios no une la siguiente línea. Bash trató `-drive` y `-vga` como órdenes independientes y QEMU recibió un argumento vacío/con espacios. Ese pegado no probó el firmware. La advertencia GTK tampoco diagnostica la BIOS.
+
+La observación del vector de reset citada en este informe proviene del registro del intento separado con `-bios`. El rechazo pflash de la captura 39, el error de Bash y el estado de reset son resultados diferentes y cada uno tiene su propio alcance.
 
 ### En una computadora física
 
