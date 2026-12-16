@@ -174,6 +174,6 @@ Si el objetivo fuera una HP física, haría falta identificar el modelo exacto y
 
 ### Ubicación de las capturas auténticas
 
-Las capturas del flujo funcional están en [`tests/system/evidencias/`](evidencias/) y se muestran arriba: **35** compilación/verificación, **36** comando QEMU/OVMF, **37** logo UNIFRANZ visible y **38** Alpine iniciado. No son capturas del ensayo MSI.
+Las capturas están en [`tests/system/evidencias/`](evidencias/). Las imágenes **35–38** documentan la compilación y el flujo funcional OVMF/QEMU: verificación del firmware, comando de ejecución, logo UNIFRANZ y Alpine iniciado. La imagen **39** es la captura real del intento pflash MSI: QEMU recibió el comando y rechazó la imagen de 32 MiB porque el tamaño combinado del firmware excedía 8 MiB.
 
-El repositorio conserva el resultado MSI en el texto del informe, pero no contiene una captura de pantalla del fallo MSI. No se creó una imagen para representarlo. La nueva salida de Bash de arriba queda transcrita como texto y está clasificada como error de sintaxis, no como prueba del BIOS.
+No hay una captura visual archivada del intento separado con `-bios` que dejó el estado de CPU en el vector de reset; ese dato se describe a partir del registro `msi_qemu.log`. La imagen 39 no representa ese intento. El error `-drive: command not found` de otra ejecución queda transcrito como error de continuación de línea de Bash, no como prueba del firmware.
