@@ -179,3 +179,42 @@ Las capturas están en [`tests/system/evidencias/`](evidencias/). Las imágenes 
 ![Captura del tail del registro MSI/QEMU compartida por el estudiante](evidencias/40-log-msi-qemu-reset-vector.png)
 
 Esta imagen muestra la salida de `tail -20` con el volcado final de registros y el retorno a la terminal; se interpreta junto al registro descrito arriba. No debe confundirse con la imagen 39 ni con el error de Bash `-drive: command not found`, que fue un pegado multilínea fallido y no probó el firmware.
+
+
+## Cierre técnico para la defensa: comparación y decisión
+
+Esta sección resume el resultado con la tabla comparativa del informe. Distingue el firmware que corresponde a una máquina virtual del firmware OEM de una placa física.
+
+### Comparación de alternativas
+
+| Opción | ¿Arranca en QEMU/VM? | ¿Cambia el logo? | Riesgo o límite | Uso recomendado en esta defensa |
+|---|---|---|---|---|
+| **OVMF recompilado (este proyecto)** | Sí, en QEMU | Sí | Bajo: los cambios quedan dentro de la VM | **Ruta validada**: logo UNIFRANZ y continuación hacia Alpine |
+| **BIOS MSI original en QEMU** | No en los intentos documentados | No | La carga como pflash fue rechazada; el intento separado con `-bios` no completó el arranque | Mostrarlo como evidencia de incompatibilidad de esta configuración, no como BIOS defectuosa |
+| **BIOS MSI/HP modificada en equipo físico** | No aplica a una VM | En teoría, si el modelo y el método lo permiten | Alto y específico del equipo: validación de firma, recuperación y posibilidad de dejarlo sin arranque | No se realizó; no flashear como parte de esta demostración |
+| **coreboot en hardware compatible** | No aplica a la VM; se ejecuta en la placa compatible | Sí, según el soporte de la plataforma | Depende de la placa exacta y su configuración | Alternativa distinta; solo sirve si el modelo está expresamente soportado |
+
+### Qué ocurrió en las pruebas MSI
+
+Hay que presentar por separado los dos intentos válidos y el pegado de comandos con error:
+
+1. **Carga pflash:** QEMU leyó el comando completo, pero rechazó el firmware antes de arrancar la VM con `combined size of system firmware exceeds 8388608 bytes` (8 MiB). El paquete analizado contiene una imagen de 33,554,432 bytes (32 MiB), 24 MiB por encima del tamaño indicado por ese mensaje. La captura [39](evidencias/39-rechazo-pflash-bios-msi-8mib.png) prueba ese rechazo de carga; no muestra ejecución del firmware ni un fallo de la laptop.
+2. **Intento separado con `-bios`:** la ventana no llegó al menú UEFI y el registro guardado muestra el estado de CPU en el vector de reset (`CS=F000`, `EIP=0000FFF0`, `CR0=60000010`, GDT/IDT sin inicializar). La captura [40](evidencias/40-log-msi-qemu-reset-vector.png) muestra el `tail -20` del log. Es evidencia del estado final registrado, pero no identifica por sí sola una rutina concreta como causa.
+3. **Comando multilínea mal pegado:** los mensajes `-drive: command not found` y `-vga: command not found` significan que Bash recibió esas opciones como órdenes separadas. Esa ejecución no probó el firmware. La advertencia GTK tampoco explica el resultado de QEMU.
+
+### Por qué no equivale a cargar una BIOS MSI/HP en QEMU
+
+`E17L2IMS.319` es una imagen serial flash de plataforma MSI, no el conjunto de imágenes de firmware preparado para una VM. Un firmware OEM inicializa y configura un modelo concreto de placa, con su chipset/PCH, memoria, buses y dispositivos. QEMU Q35 ofrece una plataforma virtual distinta. Además, OVMF se entrega para QEMU como código y variables UEFI separados (`OVMF_CODE.fd` y `OVMF_VARS.fd`) que se cargan como pflash; pasar un archivo OEM a `-bios` no lo convierte a ese formato.
+
+La diferencia de plataforma es la explicación técnica probable, pero las capturas solo permiten afirmar lo observado: el intento pflash fue rechazado por el tamaño indicado y el intento `-bios` separado no completó el arranque. No se demostró que el archivo falle en la placa MSI compatible ni que esté dañado. Las protecciones como firmas, Boot Guard o Sure Start son relevantes al modificar firmware en hardware real; no se han demostrado como causa del resultado QEMU.
+
+### Qué sí se debe hacer
+
+- **Para esta VM:** conservar OVMF/EDK2 construido para QEMU. El proyecto integra `Logo.bmp` en EDK2, recompila OVMF y lo ejecuta con CODE/VARS. Las capturas [35–38](evidencias/) muestran compilación, comando, logo UNIFRANZ y arranque de Alpine. Si se eligiera un gráfico HP, la VM mostraría **OVMF con un logo HP**; no estaría ejecutando el BIOS original de HP.
+- **Para el equipo MSI físico:** usar únicamente firmware oficial correspondiente a la variante y revisión exactas, siguiendo el procedimiento MSI. La prueba de este proyecto no modificó ni flasheó la laptop.
+- **Para personalizar firmware en un equipo físico:** primero identificar el modelo y la placa exactos, confirmar soporte y mecanismo de recuperación, y trabajar solo mediante un procedimiento autorizado y específico. Un archivo editado no basta para que el equipo lo acepte; un flasheo incorrecto puede impedir el arranque.
+- **Para coreboot:** comprobar que la placa exacta esté soportada. Es una alternativa de firmware para hardware compatible, no una forma de convertir la BIOS MSI/HP en firmware genérico de VM.
+
+### Respuesta corta para la defensa
+
+> La BIOS MSI original no arrancó en la configuración QEMU probada: la carga pflash se rechazó porque el firmware de 32 MiB excedió el tamaño de 8 MiB indicado por QEMU; en un intento independiente con `-bios`, la VM no completó el arranque y el log quedó en el vector de reset. Eso no demuestra que la BIOS esté defectuosa en el portátil. Para mostrar un logo dentro de QEMU usamos OVMF, que sí está construido para la máquina virtual y cuyo flujo funcional hacia Alpine está evidenciado.
