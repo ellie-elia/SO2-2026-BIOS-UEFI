@@ -47,7 +47,7 @@ La prueba MSI se registra como una **limitación de compatibilidad observada**, 
 - [Comando de prueba OVMF en QEMU](evidencias/36-prueba-qemu-comando-ovmf-unifranz.png)
 - [Logo UNIFRANZ en QEMU](evidencias/37-prueba-qemu-logo-unifranz.png)
 - [Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
-- [Verificación oficial del paquete MSI Crosshair 17 A11UDK](../../presentacion-ovmf-unifranz/insumos-msi/VERIFICACION-MSI-CROSSHAIR-17-A11UDK.md)
+- [Verificación oficial del paquete MSI Crosshair 17 A11UDK](../../docs/informes/verificacion-bios-msi-crosshair-17-a11udk.md)
 
 ## Análisis técnico ampliado: por qué no arrancó y qué alternativa corresponde
 
