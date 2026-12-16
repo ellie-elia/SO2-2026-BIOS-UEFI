@@ -58,6 +58,7 @@ Los riesgos identificados y las mitigaciones previstas están en [riesgos y acue
 - [Documento del proyecto](docs/proyecto/documento-proyecto-bios-uefi.pdf)
 - [MVP](docs/proyecto/mvp.md)
 - [Prueba BIOS MSI en QEMU: análisis, límites y evidencias OVMF](tests/system/04-prueba-firmware-msi-en-qemu.md)
+- [Verificación del paquete BIOS MSI Crosshair 17 A11UDK](docs/informes/verificacion-bios-msi-crosshair-17-a11udk.md)
 - [Alcance y exclusiones](docs/proyecto/alcance.md)
 - [Criterios de éxito y aceptación](docs/proyecto/criterios-exito.md)
 - [Riesgos y acuerdos](gestion/riesgos-y-acuerdos.md)
