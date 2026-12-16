@@ -125,7 +125,7 @@ La captura muestra que, después de la pantalla de firmware, el flujo continúa 
 
 ![Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
 
-La captura 39 sí está en el repositorio y muestra el rechazo de QEMU por tamaño al cargar la imagen MSI como pflash. No hay una captura visual archivada del intento separado con `-bios` que produjo el estado del vector de reset referido desde `~/bios-lab/msi_qemu.log`; ese resultado se conserva descrito en texto. Las capturas 35–38 muestran exclusivamente la ruta OVMF que sí se ejecutó.
+La captura 39 muestra el rechazo de QEMU por tamaño al cargar la imagen MSI como pflash. La captura 40, compartida por el estudiante, muestra la salida de `tail -20 ~/bios-lab/msi_qemu.log`: el volcado final de registros (incluidos `CR0=60000010` y GDT/IDT sin inicializar) y el retorno al prompt de la terminal. Es evidencia visual complementaria del estado registrado en el ensayo separado con `-bios`; no muestra por sí sola todos los marcadores `CPU Reset` ni identifica una causa interna. Las capturas 35–38 documentan la ruta OVMF que sí se ejecutó.
 
 ## Conclusiones detalladas solicitadas
 
@@ -174,6 +174,8 @@ Si el objetivo fuera una HP física, haría falta identificar el modelo exacto y
 
 ### Ubicación de las capturas auténticas
 
-Las capturas están en [`tests/system/evidencias/`](evidencias/). Las imágenes **35–38** documentan la compilación y el flujo funcional OVMF/QEMU: verificación del firmware, comando de ejecución, logo UNIFRANZ y Alpine iniciado. La imagen **39** es la captura real del intento pflash MSI: QEMU recibió el comando y rechazó la imagen de 32 MiB porque el tamaño combinado del firmware excedía 8 MiB.
+Las capturas están en [`tests/system/evidencias/`](evidencias/). Las imágenes **35–38** documentan la compilación y la ruta funcional OVMF/QEMU. La imagen **39** es el rechazo real de pflash por tamaño. La imagen **40** corresponde al registro del intento separado con `-bios`.
 
-No hay una captura visual archivada del intento separado con `-bios` que dejó el estado de CPU en el vector de reset; ese dato se describe a partir del registro `msi_qemu.log`. La imagen 39 no representa ese intento. El error `-drive: command not found` de otra ejecución queda transcrito como error de continuación de línea de Bash, no como prueba del firmware.
+![Captura del tail del registro MSI/QEMU compartida por el estudiante](evidencias/40-log-msi-qemu-reset-vector.png)
+
+Esta imagen muestra la salida de `tail -20` con el volcado final de registros y el retorno a la terminal; se interpreta junto al registro descrito arriba. No debe confundirse con la imagen 39 ni con el error de Bash `-drive: command not found`, que fue un pegado multilínea fallido y no probó el firmware.
