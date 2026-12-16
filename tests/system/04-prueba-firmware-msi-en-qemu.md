@@ -48,3 +48,75 @@ La prueba MSI se registra como una **limitación de compatibilidad observada**, 
 - [Logo UNIFRANZ en QEMU](evidencias/37-prueba-qemu-logo-unifranz.png)
 - [Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
 - [Verificación oficial del paquete MSI Crosshair 17 A11UDK](../../presentacion-ovmf-unifranz/insumos-msi/VERIFICACION-MSI-CROSSHAIR-17-A11UDK.md)
+
+## Análisis técnico ampliado: por qué no arrancó y qué alternativa corresponde
+
+### 1. Qué se modificó en la demostración que sí funciona
+
+El proyecto no reemplaza el BIOS de una laptop. Se personalizó el recurso gráfico del firmware EDK2/OVMF, una implementación abierta preparada para ejecutarse con el hardware virtual de QEMU.
+
+En este árbol de EDK2, `MdeModulePkg/Logo/Logo.inf` empaqueta `Logo.bmp` dentro del firmware. Al compilar OVMF, ese recurso queda integrado en una imagen `OVMF_CODE.fd`. Durante el flujo UEFI, el BDS (Boot Device Selection) usa los servicios gráficos disponibles (GOP) para mostrar el logo en pantalla. Para QEMU se cargan por separado el código de firmware y las variables persistentes, normalmente como dos dispositivos pflash: CODE de solo lectura y VARS escribible.
+
+En la prueba del proyecto se ejecuta OVMF en una máquina virtual Q35. La secuencia observada es: QEMU presenta los dispositivos virtuales → OVMF ejecuta sus fases SEC/PEI/DXE/BDS → el BDS muestra el logo UNIFRANZ → el firmware continúa hacia el medio de arranque virtual y Alpine. La captura final de Alpine prueba ese arranque posterior.
+
+### 2. Por qué la imagen MSI no arrancó en la VM
+
+La imagen examinada fue `E17L2IMS.319`, de 32 MiB, identificada durante el análisis como firmware serial flash para la plataforma Intel PCH de la placa MS-17L2. No es un firmware OVMF genérico.
+
+Hay dos diferencias importantes:
+
+- **Plataforma esperada:** el firmware OEM inicializa una configuración de placa concreta: chipset/PCH, memoria y su entrenamiento, GPIO, buses y dispositivos de la placa, entre otros. QEMU Q35 expone una plataforma virtual distinta y no reproduce esa placa MSI ni todos sus controladores. Que el procesador o el nombre comercial se parezcan no hace que la VM sea el mismo equipo.
+- **Formato de carga:** OVMF para QEMU se entrega como firmware de VM con CODE y VARS separados para pflash. Un archivo de fabricante de 32 MiB puede ser una imagen SPI con regiones y estructura propias; no se convierte en CODE/VARS por pasarlo a `-bios`. Los paquetes de actualización también pueden usar cápsulas u otros formatos.
+
+La evidencia registrada para el ensayo es una ventana sin interfaz UEFI y el estado de CPU en el vector de reset (`CS=F000`, `EIP=0000FFF0`, `CR0=60000010`, con GDT/IDT sin inicializar), tal como aparece en `msi_qemu.log`. Eso confirma que **esta ejecución con Q35 no completó el arranque**. El registro por sí solo no identifica una instrucción o componente único como causa ni demuestra que la BIOS esté defectuosa en la laptop MSI original. La explicación compatible con los datos es la diferencia entre la plataforma para la que se preparó el firmware y la plataforma virtual probada.
+
+Las protecciones como Intel Boot Guard o HP Sure Start pertenecen a otro asunto: pueden afectar la aceptación de firmware modificado en determinados equipos físicos. No son la causa que se ha demostrado para el reinicio de esta prueba QEMU.
+
+### 3. ¿Funcionaría sin virtualizador?
+
+Depende del equipo:
+
+- **En la MSI compatible (Crosshair 17 A11UDK / placa MS-17L2):** la imagen oficial correspondiente es el firmware destinado a ese modelo, siempre que la variante y revisión coincidan y se siga el procedimiento oficial del fabricante.
+- **En otra computadora física:** no se debe esperar que arranque. El firmware se prepara para una placa concreta; una PC distinta tiene chipset, memoria, controladores y dispositivos diferentes. Que sea una computadora real no elimina esa incompatibilidad.
+- **Para ejecutar una modificación del firmware en hardware real:** editar o extraer una imagen no basta. El firmware modificado tendría que ser aceptado e instalado en el chip SPI por un método compatible con el equipo. Las comprobaciones de firma, Boot Guard, Sure Start u otras protecciones dependen del modelo y pueden rechazarlo o restaurar una copia. Un flasheo incorrecto puede dejar el equipo sin arrancar y requerir recuperación física. Por eso este proyecto no modificó ni flasheó el portátil.
+- **Alternativa de firmware abierto:** coreboot puede personalizarse en placas expresamente soportadas, pero eso sustituye el firmware OEM en hardware compatible; no es una edición del BIOS MSI/HP y no es una opción universal para laptops.
+
+En resumen: la BIOS original MSI es útil para identificar y analizar firmware y está destinada a su plataforma correspondiente; para demostrar el cambio de logo dentro de QEMU, la ruta validada es recompilar OVMF para QEMU. El mecanismo de OVMF se puede repetir con otro gráfico (por ejemplo, un logo HP), pero la VM seguiría ejecutando OVMF, no el BIOS original de HP.
+
+### 4. Opciones si el requerimiento fuera “con HP”
+
+1. **Demostración en VM (la opción que corresponde a este proyecto):** mantener OVMF/EDK2, reemplazar el BMP por una imagen autorizada, recompilar y ejecutar QEMU con CODE/VARS. Se mostraría el logo elegido y después el menú o el sistema invitado. Es una demostración de personalización de OVMF, no de arranque del firmware HP original.
+2. **Modificar una HP física:** requeriría el firmware exacto del modelo y una ruta de actualización compatible. La edición puede ser bloqueada por firmas o mecanismos de recuperación del modelo. Solo tendría sentido con autorización, equipo de prueba, copia recuperable y procedimiento técnico específico. No se ha realizado en este proyecto.
+3. **Usar firmware abierto en hardware compatible:** evaluar coreboot únicamente si la placa exacta aparece como soportada y se comprenden sus requisitos y riesgos. No equivale a poner el BIOS HP en QEMU.
+
+Además, la imagen de BIOS de fabricante sí se puede **analizar** con herramientas como UEFITool/UEFIExtract y se pueden inspeccionar recursos. Analizar una imagen no significa que pueda arrancarse en cualquier hipervisor ni que se haya instalado en hardware.
+
+### 5. Evidencia visual existente en el repositorio
+
+Las siguientes imágenes son capturas reales ya guardadas en `tests/system/evidencias/`. Muestran la compilación y el flujo funcional OVMF/QEMU; no son capturas del intento fallido MSI:
+
+#### Compilación OVMF
+
+La captura documenta que la compilación terminó y que se generaron/verificaron los archivos de firmware de QEMU.
+
+![Compilación y verificación de OVMF](evidencias/35-compilacion-exitosa-verificacion.png)
+
+#### Comando de ejecución QEMU/OVMF
+
+La captura muestra el comando de la VM con OVMF. Sirve para repetir la demostración en vivo; no representa el intento con `-bios` MSI.
+
+![Comando de QEMU con OVMF UNIFRANZ](evidencias/36-prueba-qemu-comando-ovmf-unifranz.png)
+
+#### Logo UNIFRANZ mostrado por OVMF
+
+La captura confirma visualmente que el firmware personalizado muestra el logo institucional dentro de QEMU.
+
+![Logo UNIFRANZ en QEMU](evidencias/37-prueba-qemu-logo-unifranz.png)
+
+#### Continuación del arranque en Alpine
+
+La captura muestra que, después de la pantalla de firmware, el flujo continúa hasta Alpine dentro de la VM.
+
+![Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
+
+La salida del intento MSI se conserva descrita en el informe y en el registro local `~/bios-lab/msi_qemu.log`; esa captura del intento MSI no está dentro de esta carpeta de evidencias del repositorio. No se sustituye por una imagen recreada. La evidencia visual de arriba corresponde exclusivamente a la ruta OVMF que sí se ejecutó.
