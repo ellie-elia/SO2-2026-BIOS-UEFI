@@ -120,3 +120,49 @@ La captura muestra que, después de la pantalla de firmware, el flujo continúa 
 ![Alpine iniciado en QEMU](evidencias/38-arranque-alpine-qemu.png)
 
 La salida del intento MSI se conserva descrita en el informe y en el registro local `~/bios-lab/msi_qemu.log`; esa captura del intento MSI no está dentro de esta carpeta de evidencias del repositorio. No se sustituye por una imagen recreada. La evidencia visual de arriba corresponde exclusivamente a la ruta OVMF que sí se ejecutó.
+
+## Conclusiones detalladas solicitadas
+
+### Por qué no arranca el BIOS OEM de MSI/HP en esta VM
+
+Un BIOS de fabricante no es un firmware genérico: se construye para una familia de placas y una configuración concretas.
+
+- **Hardware esperado:** inicializa el chipset/PCH, la memoria y su entrenamiento, GPIO, SMBus, controladores USB, gráficos y, según el equipo, el EC (controlador integrado) o Super I/O. QEMU Q35 expone dispositivos virtuales diferentes y no reproduce la placa MS-17L2. Si el firmware espera registros o componentes que la VM no ofrece, la inicialización puede detenerse o fallar. Esta es la explicación probable del ensayo, no una rutina interna identificada por el log.
+- **Empaquetado y carga:** OVMF para QEMU se entrega habitualmente como `OVMF_CODE.fd` (código de solo lectura) y `OVMF_VARS.fd` (variables/NVRAM escribibles), mapeados como pflash. La E17L2IMS.319 analizada es una imagen serial flash de 32 MiB de la plataforma MSI, no ese par de imágenes. Según fabricante y paquete, una actualización puede ser una cápsula o una imagen con regiones de flash como descriptor Intel, ME y BIOS. Pasar una imagen OEM con `-bios` no la convierte en firmware construido para QEMU.
+- **Tablas y dispositivos:** las tablas ACPI/SMBIOS, identificadores y rutas de dispositivos describen el equipo de destino. No corresponden necesariamente al conjunto de dispositivos presentado por una VM. El log disponible no muestra hasta qué punto de inicialización llegó ni demuestra que ACPI/SMBIOS hayan sido la causa.
+- **Seguridad:** firmas, Intel Boot Guard y mecanismos como HP Sure Start pueden influir en aceptar firmware modificado en un equipo físico compatible. Son una consideración para flasheo real; no se han demostrado como causa del reset observado en QEMU.
+
+### Qué demuestra y qué no demuestra la prueba MSI
+
+En el intento documentado con QEMU Q35 se observó pantalla sin menú UEFI y un estado de CPU en el vector de reset (`CS=F000`, `EIP=0000FFF0`, `CR0=60000010`, GDT/IDT sin inicializar) en el registro. Esto permite concluir que **ese intento no completó el arranque**. No basta para afirmar que la BIOS esté dañada, que el mismo archivo no arranque en su placa MSI compatible, ni para atribuir la causa a una rutina concreta.
+
+También se compartió esta salida al intentar un segundo comando multilínea:
+
+```text
+Gtk-WARNING: 'border-spacing' is not a valid property name
+qemu-system-x86_64: Could not open ' ': No such file or directory
+-drive: command not found
+-vga: command not found
+```
+
+Esa salida corresponde a un **error de continuación de línea en la terminal**: una barra invertida debe ser el último carácter de la línea; si tiene espacios después, Bash no une la siguiente línea. Por eso `-drive` y `-vga` se ejecutaron como comandos independientes y QEMU recibió un argumento vacío/con espacios. Ese intento no llegó a probar el firmware y no se debe usar como evidencia de incompatibilidad. La advertencia GTK tampoco diagnostica la BIOS.
+
+### En una computadora física
+
+La BIOS oficial E17L2IMS.319 está destinada a la plataforma MSI indicada en sus notas, MS-17L2/Crosshair 17 A11UDK, y debe usarse solo con la variante exacta siguiendo las instrucciones de MSI. No es intercambiable con la BIOS de otra computadora física. El firmware de fabricante se puede inspeccionar con UEFITool/UEFIExtract, pero editar el archivo no cambia por sí solo lo que ejecuta la laptop.
+
+Para que una versión modificada arranque en el equipo físico tendría que instalarse en su flash SPI mediante un procedimiento compatible con ese modelo. El mecanismo OEM puede exigir firmas, rechazar el archivo o restaurar una copia; un error de escritura puede dejar el equipo sin arranque. Este proyecto no modificó ni flasheó la laptop MSI. En un equipo moderno la ruta prudente es el firmware oficial; la modificación personalizada requiere autorización, copia recuperable y un procedimiento específico de la placa.
+
+### Solución demostrada y opciones HP
+
+La solución que sí se ejecuta en este proyecto es OVMF/EDK2, compilado para QEMU. En EDK2, `MdeModulePkg/Logo/Logo.inf` incorpora `Logo.bmp`; el firmware construido incluye ese recurso, y el BDS lo dibuja mediante GOP. QEMU carga CODE y VARS como pflash; después aparece el logo UNIFRANZ y continúa el arranque de Alpine.
+
+Para un ejemplo HP en la VM se puede repetir el mismo proceso con un gráfico HP autorizado. La pantalla resultante sería **OVMF con un logo HP**, seguida del menú o sistema invitado; no estaría ejecutándose el BIOS HP original.
+
+Si el objetivo fuera una HP física, haría falta identificar el modelo exacto y su paquete oficial. La modificación dependería de la estructura y protecciones de ese modelo (por ejemplo, las funciones de seguridad presentes en algunos equipos HP); aquí no se ha probado. Otra alternativa, distinta del BIOS HP/MSI, es coreboot en una placa que esté expresamente soportada.
+
+### Ubicación de las capturas auténticas
+
+Las capturas del flujo funcional están en [`tests/system/evidencias/`](evidencias/) y se muestran arriba: **35** compilación/verificación, **36** comando QEMU/OVMF, **37** logo UNIFRANZ visible y **38** Alpine iniciado. No son capturas del ensayo MSI.
+
+El repositorio conserva el resultado MSI en el texto del informe, pero no contiene una captura de pantalla del fallo MSI. No se creó una imagen para representarlo. La nueva salida de Bash de arriba queda transcrita como texto y está clasificada como error de sintaxis, no como prueba del BIOS.
