@@ -218,3 +218,12 @@ La diferencia de plataforma es la explicación técnica probable, pero las captu
 ### Respuesta corta para la defensa
 
 > La BIOS MSI original no arrancó en la configuración QEMU probada: la carga pflash se rechazó porque el firmware de 32 MiB excedió el tamaño de 8 MiB indicado por QEMU; en un intento independiente con `-bios`, la VM no completó el arranque y el log quedó en el vector de reset. Eso no demuestra que la BIOS esté defectuosa en el portátil. Para mostrar un logo dentro de QEMU usamos OVMF, que sí está construido para la máquina virtual y cuyo flujo funcional hacia Alpine está evidenciado.
+
+
+## Conclusión final para la presentación
+
+No se logró arrancar la BIOS MSI en la prueba QEMU q35. En el intento pflash, QEMU rechazó la imagen de 32 MiB con el mensaje `combined size of system firmware exceeds 8388608 bytes` (8 MiB). En un intento independiente con `-bios`, la VM tampoco completó el arranque y el registro quedó en el vector de reset.
+
+La imagen examinada es firmware SPI OEM preparado para una plataforma MSI, mientras que QEMU presentó hardware virtual genérico. Para personalizar y demostrar un logo en esta VM, la solución adecuada es recompilar OVMF/EDK2 para QEMU. El firmware MSI/HP corresponde al hardware físico compatible y al procedimiento específico de ese fabricante.
+
+**Alcance de la conclusión:** los ensayos se hicieron con QEMU/q35. No se probó esta imagen en todos los hipervisores ni se flasheó hardware físico; por tanto, los resultados no demuestran que la BIOS MSI esté defectuosa en su equipo original. La frase “ningún virtualizador” debe entenderse como que una BIOS OEM no es firmware portable para una VM genérica, no como una comparación experimental de todos los hipervisores.
