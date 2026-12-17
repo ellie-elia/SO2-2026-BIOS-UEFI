@@ -1,4 +1,7 @@
-# Requisitos técnicos pendientes de confirmar
+# Registro técnico de la fase de planificación
+
+Este documento conserva el registro elaborado durante la fase de planificación, con referencias a la auditoría e Issues consultadas al 21 de octubre de 2026. Describe el contexto de esa etapa; el resultado final del proyecto se resume en [cierre-del-proyecto.md](cierre-del-proyecto.md).
+
 
 Este registro distingue lo que está definido en la propuesta de lo que el repositorio todavía no demuestra. La auditoría y las Issues consultadas al 21 de octubre de 2026 no contienen evidencia de que los puntos siguientes estén resueltos. Las referencias a actividades son las del [Gantt](../../gestion/gantt/cronograma.csv).
 
