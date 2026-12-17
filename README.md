@@ -12,6 +12,8 @@ Diseñar e implementar una propuesta de personalización y estandarización del 
 
 ## Solución desarrollada
 
+El planteamiento inicial propuso estandarizar parámetros BIOS/UEFI para laboratorios universitarios. La demostración final documentada se enfocó en OVMF/EDK2 en QEMU y en el análisis de compatibilidad de la BIOS MSI. La relación entre el planteamiento inicial y el resultado final está explicada en [cierre del proyecto](docs/proyecto/cierre-del-proyecto.md).
+
 El proyecto se cerró con una demostración de personalización de firmware UEFI en QEMU mediante OVMF/EDK2 y el logo institucional UNIFRANZ. La VM inicia con firmware creado para la plataforma virtual y puede continuar al sistema invitado.
 
 También se analizó la imagen BIOS MSI E17L2IMS.319 del Crosshair 17 A11UDK. Al probarla en QEMU/Q35, el emulador informó que la imagen combinada de firmware excede su límite de 8 MiB. La prueba confirma que una imagen SPI completa de fabricante está diseñada para su placa y no se carga como firmware genérico de QEMU. El resultado no indica que la BIOS MSI esté defectuosa en el portátil original.
@@ -44,6 +46,7 @@ La solución demostrada para la VM es OVMF/EDK2 personalizado y ejecutado sobre 
 
 ## Documentos del proyecto
 
+- [Cierre del proyecto](docs/proyecto/cierre-del-proyecto.md)
 - [Presentación final: OVMF, logo UNIFRANZ, BIOS MSI y HP](presentaciones/semestre/Proyecto-OVMF-Logo-UNIFRANZ-v9-BIOS-MSI-HP.pptx)
 - [Presentación del semestre (versión inicial)](presentaciones/semestre/presentacion-bios-uefi-2026-10-07.pptx)
 - [Prueba BIOS MSI en QEMU: análisis, límites y evidencias OVMF](tests/system/04-prueba-firmware-msi-en-qemu.md)
