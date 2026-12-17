@@ -1,4 +1,7 @@
-# MVP: aplicación del perfil base BIOS/UEFI
+# MVP inicialmente propuesto: aplicación del perfil base BIOS/UEFI
+
+Este documento conserva la definición inicial del MVP. La demostración final presentada se enfocó en la personalización y ejecución de OVMF/EDK2 en QEMU; el cierre del proyecto explica la evolución del alcance y sus evidencias.
+
 
 ## Definición
 
