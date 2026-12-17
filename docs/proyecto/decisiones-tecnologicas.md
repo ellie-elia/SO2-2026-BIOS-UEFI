@@ -1,5 +1,8 @@
 # Justificación de decisiones tecnológicas
 
+Este documento conserva la justificación tecnológica del planteamiento inicial. La selección usada en la demostración final y los resultados observados se describen en [cierre-del-proyecto.md](cierre-del-proyecto.md).
+
+
 Este documento resume las razones que aparecen en la sección 4 del [documento del proyecto](documento-proyecto-bios-uefi.pdf). La fuente explica el propósito de las herramientas elegidas, pero no compara todas las alternativas solicitadas. Donde no hay comparación explícita, se deja constancia y no se atribuye una desventaja a la alternativa.
 
 | Herramienta elegida | Alternativas consideradas | Razón de la elección según la sección 4 |
