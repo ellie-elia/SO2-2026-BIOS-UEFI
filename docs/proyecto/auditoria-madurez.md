@@ -1,5 +1,8 @@
 # Auditoría de madurez del proyecto
 
+**Contexto:** evaluación histórica de la fase de planificación. Para la solución y evidencias finales, consulta [cierre-del-proyecto.md](cierre-del-proyecto.md).
+
+
 **Fecha de evaluación original:** 13 de octubre de 2026  
 **Actualización de las preguntas 28, 38 y 47:** 21 de octubre de 2026  
 **Fuente de evaluación:** información disponible en este repositorio, incluida la documentación, el Gantt y las Issues abiertas.
