@@ -10,42 +10,31 @@ El documento del proyecto reporta que los equipos de los laboratorios de UNIFRAN
 
 Diseñar e implementar una propuesta de personalización y estandarización del firmware BIOS/UEFI de los equipos del laboratorio universitario para mejorar la seguridad, gestión y control de la infraestructura.
 
-## MVP
+## Solución desarrollada
 
-El MVP consiste en aplicar el perfil base BIOS/UEFI en QEMU/OVMF, verificar todos sus parámetros y generar un log del resultado. Consulta la [definición del MVP](docs/proyecto/mvp.md).
+El proyecto se cerró con una demostración de personalización de firmware UEFI en QEMU mediante OVMF/EDK2 y el logo institucional UNIFRANZ. La VM inicia con firmware creado para la plataforma virtual y puede continuar al sistema invitado.
 
-## Entregables previstos
+También se analizó la imagen BIOS MSI E17L2IMS.319 del Crosshair 17 A11UDK. Al probarla en QEMU/Q35, el emulador informó que la imagen combinada de firmware excede su límite de 8 MiB. La prueba confirma que una imagen SPI completa de fabricante está diseñada para su placa y no se carga como firmware genérico de QEMU. El resultado no indica que la BIOS MSI esté defectuosa en el portátil original.
 
-- Diagnóstico del estado actual del firmware.
-- Perfil base de parámetros BIOS/UEFI.
-- Guion de despliegue automatizado.
-- Mecanismo de respaldo y rollback.
-- Pruebas en QEMU/OVMF y en equipos reales dados de baja, con medición frente al proceso manual.
-- Manual técnico, informe final y checklist de calidad.
+La personalización mostrada en la VM modifica OVMF; no modifica ni reemplaza la BIOS MSI/HP de un equipo físico. La presentación final documenta el resultado, la evidencia y las alternativas para equipos reales.
 
-Los [criterios de éxito y aceptación](docs/proyecto/criterios-exito.md) describen los umbrales medibles y cómo se aceptará cada entregable.
+## Alcance y entregables
 
-## Fuera del alcance
+- Diagnóstico y análisis del firmware MSI E17L2IMS.319.
+- Personalización de OVMF/EDK2 con el logo institucional para la demostración en QEMU.
+- Evidencias de ejecución y análisis de compatibilidad del firmware MSI en QEMU.
+- Documentación técnica, decisiones del proyecto y presentación final.
+- Propuesta de consideraciones para una personalización de BIOS de fabricante en equipos físicos compatibles.
 
-- No se desarrollará un firmware UEFI desde cero.
-- No se modificará el código fuente del firmware de los equipos.
-- No se implementará gestión remota centralizada de firmware.
-- No se cubrirán equipos fuera de los laboratorios de Ingeniería de Sistemas.
-- EDK2 para el logo institucional es opcional y no forma parte del alcance obligatorio.
+Los [criterios de éxito y aceptación](docs/proyecto/criterios-exito.md) describen los objetivos del proyecto. Consulta también el [detalle del alcance](docs/proyecto/alcance.md).
 
-Consulta el [detalle del alcance](docs/proyecto/alcance.md). El rollback no forma parte del MVP, pero sí permanece como entregable previsto para el proyecto completo.
+## Herramientas utilizadas
 
-## Herramientas previstas
+Ubuntu; QEMU con OVMF; EDK2; Git; herramientas de análisis de firmware. Para configurar equipos físicos se consideran utilidades del fabricante, como HP BIOS Configuration Utility (BCU) y Dell Command | Configure (CCTK), según el modelo y soporte disponible.
 
-Ubuntu; QEMU con OVMF; VMware Workstation; herramientas de configuración de fabricantes como Dell Command | Configure (CCTK) y HP BIOS Configuration Utility (BCU); Git. EDK2 figura como componente opcional.
+## Cierre del proyecto
 
-## Estado del proyecto al 21 de octubre de 2026
-
-El informe de la segunda entrega, fechado el 7 de octubre de 2026, indicaba que seguían en curso la autorización institucional, el diagnóstico de los laboratorios y la preparación del entorno virtual. Las Issues #4–#7 recibieron comentarios de actualización el 21 de octubre, sin que el repositorio confirme los resultados de esas actividades.
-
-Al 21 de octubre, las Issues [#2](https://github.com/ellie-elia/SO2-2026-BIOS-UEFI/issues/2), [#3](https://github.com/ellie-elia/SO2-2026-BIOS-UEFI/issues/3) y [#4](https://github.com/ellie-elia/SO2-2026-BIOS-UEFI/issues/4) continúan abiertas para coordinar el estado y acuerdos, revisar la consistencia documental y confirmar el entorno técnico de pruebas. El repositorio no contiene una actualización posterior que confirme el resultado de la autorización, el diagnóstico o la disponibilidad final del entorno; esos estados deben confirmarse con el equipo.
-
-Los riesgos identificados y las mitigaciones previstas están en [riesgos y acuerdos](gestion/riesgos-y-acuerdos.md).
+La solución demostrada para la VM es OVMF/EDK2 personalizado y ejecutado sobre QEMU/Q35. El intento de iniciar la imagen MSI en QEMU permitió documentar la diferencia entre una imagen SPI específica de una placa real y un firmware preparado para una plataforma virtual. Para una personalización en hardware físico se requiere el modelo exacto y el procedimiento admitido por su fabricante.
 
 ## Integrantes
 
@@ -55,18 +44,19 @@ Los riesgos identificados y las mitigaciones previstas están en [riesgos y acue
 
 ## Documentos del proyecto
 
-- [Documento del proyecto](docs/proyecto/documento-proyecto-bios-uefi.pdf)
-- [MVP](docs/proyecto/mvp.md)
+- [Presentación final: OVMF, logo UNIFRANZ, BIOS MSI y HP](presentaciones/semestre/Proyecto-OVMF-Logo-UNIFRANZ-v9-BIOS-MSI-HP.pptx)
+- [Presentación del semestre (versión inicial)](presentaciones/semestre/presentacion-bios-uefi-2026-10-07.pptx)
 - [Prueba BIOS MSI en QEMU: análisis, límites y evidencias OVMF](tests/system/04-prueba-firmware-msi-en-qemu.md)
 - [Verificación del paquete BIOS MSI Crosshair 17 A11UDK](docs/informes/verificacion-bios-msi-crosshair-17-a11udk.md)
+- [Documento del proyecto](docs/proyecto/documento-proyecto-bios-uefi.pdf)
+- [MVP](docs/proyecto/mvp.md)
 - [Alcance y exclusiones](docs/proyecto/alcance.md)
 - [Criterios de éxito y aceptación](docs/proyecto/criterios-exito.md)
-- [Riesgos y acuerdos](gestion/riesgos-y-acuerdos.md)
-- [Presentación del semestre](presentaciones/semestre/presentacion-bios-uefi-2026-10-07.pptx)
-- [Cronograma Gantt transcrito](gestion/gantt/cronograma.csv)
 - [Decisiones tecnológicas](docs/proyecto/decisiones-tecnologicas.md)
-- [Dependencias del Gantt](gestion/gantt/dependencias-gantt.md)
-- [Requisitos pendientes](docs/proyecto/requisitos-pendientes.md)
 - [Auditoría de madurez](docs/proyecto/auditoria-madurez.md)
+- [Requisitos del proyecto](docs/proyecto/requisitos-pendientes.md)
+- [Riesgos y acuerdos](gestion/riesgos-y-acuerdos.md)
+- [Cronograma Gantt transcrito](gestion/gantt/cronograma.csv)
+- [Dependencias del Gantt](gestion/gantt/dependencias-gantt.md)
 - [Equipo](gestion/equipo.md)
 - [Contribuir](CONTRIBUTING.md)
