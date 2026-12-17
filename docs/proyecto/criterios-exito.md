@@ -1,4 +1,7 @@
-# Criterios de éxito y aceptación
+# Criterios de éxito y aceptación del planteamiento inicial
+
+Estos criterios corresponden a la propuesta inicial de estandarización y automatización de parámetros BIOS/UEFI. El resultado final que se presenta y sus evidencias están registrados en [cierre-del-proyecto.md](cierre-del-proyecto.md).
+
 
 Los siguientes umbrales son los criterios medibles definidos para evaluar el proyecto. El criterio del MVP se especifica por separado en [mvp.md](mvp.md).
 
